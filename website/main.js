@@ -83,4 +83,109 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 5. TECH TERMINAL TYPEWRITER EFFECT
+    const terminalBody = document.getElementById('hero-terminal-body');
+    if (terminalBody) {
+        // Clear static content
+        terminalBody.innerHTML = '';
+
+        const steps = [
+            { type: 'command', text: 'npm run build:infrastructure' },
+            { type: 'instant', html: '<div class="terminal-line t-success">✓ Custom ERP Database clusters successfully synced. [12ms]</div>' },
+            { type: 'pause', duration: 400 },
+            { type: 'command', text: 'cat manifests/optimization.json' },
+            { type: 'instant', html: `<div class="terminal-code">{
+  <span class="t-key">"empresa"</span>: <span class="t-val">"Escalar y Crecer"</span>,
+  <span class="t-key">"estado"</span>: <span class="t-val">"Procesos Automatizados"</span>,
+  <span class="t-key">"leads_ia"</span>: <span class="t-val">"100% Autónomos"</span>,
+  <span class="t-key">"orden"</span>: <span class="t-val">"Orden absoluto"</span>,
+  <span class="t-key">"infraestructura"</span>: <span class="t-val">"Código puro"</span>
+}</div>` },
+            { type: 'pause', duration: 500 },
+            { type: 'command', text: 'systemctl status automated-leads' },
+            { type: 'instant', html: '<div class="terminal-line t-success">● active (running) - "Automatizá tus leads con IA. Cada minuto vale."</div>' },
+            { type: 'pause', duration: 400 },
+            { type: 'command', text: 'guille-engine --optimize' },
+            { type: 'instant', html: '<div class="terminal-line t-success">✓ INFRASTRUCTURE UPGRADE: "Subí a otro nivel. Automatizá y ganá." [Success]</div>' },
+            { type: 'pause', duration: 1500 }
+        ];
+
+        let currentStep = 0;
+
+        function runNextStep() {
+            if (currentStep >= steps.length) {
+                // Keep it on screen for 8 seconds, then restart typing loop
+                setTimeout(() => {
+                    terminalBody.innerHTML = '';
+                    currentStep = 0;
+                    runNextStep();
+                }, 8000);
+                return;
+            }
+
+            const step = steps[currentStep];
+
+            if (step.type === 'command') {
+                // Create a line for the command with prompt and cursor
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'terminal-line';
+                
+                const promptSpan = document.createElement('span');
+                promptSpan.className = 't-prompt';
+                promptSpan.textContent = '$ ';
+                lineDiv.appendChild(promptSpan);
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'typing-text';
+                lineDiv.appendChild(textSpan);
+
+                const cursorSpan = document.createElement('span');
+                cursorSpan.className = 'terminal-cursor';
+                lineDiv.appendChild(cursorSpan);
+
+                terminalBody.appendChild(lineDiv);
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+
+                let charIndex = 0;
+                const textToType = step.text;
+
+                function typeChar() {
+                    if (charIndex < textToType.length) {
+                        textSpan.textContent += textToType.charAt(charIndex);
+                        charIndex++;
+                        // Natural keyboard-like typing speed variation
+                        const delay = 35 + Math.random() * 40; 
+                        setTimeout(typeChar, delay);
+                    } else {
+                        // Typing finished, remove active cursor from this line
+                        cursorSpan.remove();
+                        currentStep++;
+                        setTimeout(runNextStep, 400);
+                    }
+                }
+
+                // Small delay before typing the command
+                setTimeout(typeChar, 200);
+
+            } else if (step.type === 'instant') {
+                // Append the HTML directly
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = step.html;
+                while (tempDiv.firstChild) {
+                    terminalBody.appendChild(tempDiv.firstChild);
+                }
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+                currentStep++;
+                setTimeout(runNextStep, 500);
+
+            } else if (step.type === 'pause') {
+                currentStep++;
+                setTimeout(runNextStep, step.duration);
+            }
+        }
+
+        // Start typing!
+        setTimeout(runNextStep, 1000);
+    }
+
 });
