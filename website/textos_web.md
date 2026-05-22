@@ -1,117 +1,72 @@
-# Textos Originales (Viejos) de la Web de Guillermo Ramírez
+# Textos de la Web de Guillermo Ramírez
 
-Este archivo contiene los textos originales y personales de la versión inicial (con las historias reales del allanamiento, las piedras pintadas, el "Kaizen criollo", etc.). 
-
-Si Guille quiere ajustar o reescribir basándose en estas historias, puede editar este archivo y enviármelo. Yo me encargo de adaptar estas historias con la misma fuerza al nuevo diseño de pantalla completa de la web.
+Este archivo contiene los textos definitivos y adaptados para el nuevo diseño de pantalla completa de la web. Se eliminó el enfoque de consultoría y el tono confrontativo, priorizando la validación real a través de redes sociales, la transparencia operativa y la importancia de la venta y la ejecución.
 
 ---
 
 ## 1. Cabecera (Hero Section)
 
 ### Título Principal (Línea 1 y 2)
-```text
-No es teoría. Es resiliencia.
-```
+No vas a escalar con teoría. 
+Vas a escalar vendiendo.
 
 ### Descripción del Hero
-```text
-El manual operativo para el emprendedor que se cansó de las promesas vacías. Consultoría estratégica para PyMES que buscan escalar en el mundo real.
-```
+En un mercado saturado, sobresalir no es una opción estética, es una necesidad operativa. No vengo a darte consultoría ni recetas mágicas. Vengo a mostrarte cómo funciona el comercio en el mundo real, con errores, riesgo y tracción diaria.
 
 ---
 
 ## 2. Marquesina Infinita (Ticker)
-*Nota: En la versión original no había marquesina. Puedes definir frases basadas en el estilo original separadas por "•".*
-
-```text
-NO ES TEORÍA • ES RESILIENCIA • KAIZEN CRIOLLO • MEJORAR 1% CADA DÍA • VENDER EN EL MUNDO REAL • SIN FÓRMULAS MÁGICAS • ES POR ACÁ •
-```
+1. VENDER • 2. VENDER • 3. VENDER • PRÁCTICA AL 100% • EL ERROR ES PARTE DE LA ESTRATEGIA • MANEJO DE LA FRUSTRACIÓN • PROCESOS TRANSPARENTES • HISTORIAS DE TRINCHERA • X MENOS MAS PRENDAS •
 
 ---
 
 ## 3. Manifiesto (Sección 1)
 
 ### Título Destacado (Frase de Entrada)
-```text
-Si estás buscando una fórmula mágica para hacerte millonario desde la reposera, estás en el lugar equivocado.
-```
+Si el mercado está saturado, hacer lo mismo que el resto es un suicidio comercial. Para sobresalir, hay que incomodar.
 
-### Manifiesto - Columna 1 (Orígenes e Historia)
-```text
-Me llamo Guillermo Ramírez. No soy un gurú de Silicon Valley. Soy hijo de un militar y de una madre que limpiaba casas. Mi "MBA" lo hice en la calle, pintando piedras para venderlas cuando tenía 6 años.
+### Manifiesto - Columna 1 (Orígenes e Identidad Real)
+Me llamo Guillermo Ramírez. No soy un estratega de pizarrón que vive de dar consejos teóricos ni de vender mentorías corporativas. Mi verdadera escuela fue el día a día del comercio, donde la teoría se choca con la realidad del mercado. Aprendí el valor del trabajo desde muy chico, y hoy vuelco toda esa experiencia en el terreno real, liderando X MENOS MAS PRENDAS: una empresa en pleno desarrollo con 3 sucursales operativas, un galpón de distribución y un equipo que le pone el pecho todos los días.
 
-Sé lo que es construir un negocio mayorista desde cero. Pero también sé lo que es llegar al depósito un día y encontrarlo vacío después de un allanamiento. Sé lo que es el silencio cuando los números no cierran.
-```
+Sé perfectamente lo que significa construir una estructura desde cero, enfrentar la incertidumbre y tomar decisiones bajo presión cuando las papas queman. En este camino entendí que el error no es el final, sino una parte fundamental del proceso: el que nunca se equivoca es porque está arriesgando muy poco y dando menos de lo que realmente puede hacer. Los tropiezos y las frustraciones son inevitables, pero saber manejarlos es, en el fondo, lo que termina alimentando el resultado.
 
-### Manifiesto - Columna 2 (Superación y Filosofía)
-```text
-La mayoría abandona ahí. Yo no.
+### Manifiesto - Columna 2 (La Filosofía de la Validación)
+Hoy el ecosistema digital nos da la oportunidad de mostrar los procesos por dentro, y de eso se trata este espacio. No vas a encontrar acá consultorías prearmadas ni recetas mágicas, porque cada negocio es un mundo. Lo que vas a ver en mis redes sociales es la validación diaria de métodos que aplicamos en tiempo real. Es el detrás de escena de lo que funciona y lo que no, compartido de manera transparente para que cada uno tome lo que le sirva para su propio proyecto.
 
-Entendí que el éxito no es un golpe de suerte. Es la capacidad de recibir el golpe, levantarse y vender. Es aplicar un "Kaizen criollo": mejorar un 1% cada día, aunque el contexto se esté incendiando.
-
-Si estás listo para dejar de quejarte y empezar a hacer, bienvenido. Aquí vas a encontrar recursos reales para que tu negocio funcione.
-```
+Al final del día, mi filosofía es muy simple y se basa en tres pilares que cuidan la salud de cualquier empresa: vender, vender y vender. La venta es el motor que nos permite crecer, corregir errores sobre la marcha y sostener los equipos de trabajo. Te invito a sumarte a esta comunidad, a mirar los videos y a debatir los procesos. La mejor validación no la da una teoría, la da el nicho y los resultados reales.
 
 ---
 
-## 4. Metodología (Sección 2)
+## 4. Filosofía Operativa (Sección 2)
 
-### Tarjeta I - Título y Descripción
-```text
-Auditoría Cruda
----
-Analizamos los números reales y la estructura de tu negocio sin filtros. Encontramos las fugas de capital y tiempo que frenan tu crecimiento.
-```
+### Tarjeta I - La Regla de Oro
+**Vender, Vender, Vender**
+Es el motor, el combustible y la respuesta a la mayoría de los problemas de una PyME. Si no hay ventas, no hay estructura, ni liderazgo, ni futuro. Innovar en cómo vendemos es lo único que nos hace sobresalir en un mercado totalmente saturado.
 
-### Tarjeta II - Título y Descripción
-```text
-Estrategia de Trinchera
----
-Diseñamos un plan operativo basado en lo que realmente funciona en la calle. Acciones concretas, medibles y ejecutables al día siguiente.
-```
+### Tarjeta II - Riesgo y Frustración
+**El Error como Estrategia**
+El que no se equivoca está cómodo, y el que está cómodo está perdiendo mercado. Arriesgar implica fallar, pero saber gestionar esa frustración es lo que acelera el crecimiento real. El error es solo el costo de la innovación.
 
-### Tarjeta III - Título y Descripción
-```text
-Ejecución Resiliente
----
-Te acompañamos en la implementación. Ajustamos sobre la marcha aplicando mejora continua diariamente aunque el contexto sea adverso.
-```
+### Tarjeta III - Liderazgo de Trinchera
+**Responsabilidad Operativa**
+Liderar un equipo de trabajo no se hace desde un escritorio. Se hace con responsabilidad, motivación diaria y manuales de operaciones/ventas claros y aplicables que funcionen cuando las papas queman.
 
 ---
 
-## 5. Soluciones / Servicios (Sección 3)
+## 5. Bloques Destacados (Transiciones / Contenido de Valor)
 
-### Título de la Sección
-```text
-Operativa y estrategia para dueños que buscan resultados reales. (PRÓXIMAMENTE)
-```
+### Bloque de Estructura Comercial
+Estructurado para optimizar procesos comerciales, maximizar la eficiencia en la gestión de equipos y proteger la rentabilidad en contextos de alta incertidumbre.
 
-### Solución 1 - Recursos & Herramientas
-```text
-Recursos & Herramientas (PRÓXIMAMENTE)
----
-El manual de supervivencia gratuito. Estrategias aplicables para que tu negocio funcione.
-```
-
-### Solución 2 - Consultoría & Mentoría
-```text
-Consultoría & Mentoría (PRÓXIMAMENTE)
----
-Análisis profundo y acompañamiento uno a uno para escalar las operaciones de tu PyME.
-```
-
-### Solución 3 - Conferencias / Charlas
-```text
-Conferencias (PRÓXIMAMENTE)
----
-Charlas de alto impacto. Llevá la mentalidad de resiliencia y ejecución a tu equipo.
-```
+### Bloque de Liderazgo y Acción
+El verdadero liderazgo no se demuestra en la teoría de un aula, sino en la capacidad de mantener a un equipo motivado, enfocado y ejecutando bajo presión. Si tu negocio está estancado en la planificación, es el momento de actuar.
 
 ---
 
 ## 6. Cierre (Footer)
 
+### Texto de Validación (Redes Sociales)
+No me creas a mí. Mirá los videos, analizá los procesos y fijate si te sirve. La validación está en la práctica diaria.
+
 ### Frase Célebre del Footer
-```text
 "El momento perfecto es un invento de los cobardes para no arrancar."
-```
