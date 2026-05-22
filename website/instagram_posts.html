@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Posts 1x1 - Guillermo Ramirez</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            max-width: 1400px;
+        }
+
+        .post-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .post {
+            width: 432px;
+            height: 432px;
+            background-color: #050505;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform-origin: top left;
+        }
+
+        .post-export-size {
+            width: 1080px;
+            height: 1080px;
+            position: relative;
+            transform: scale(0.4);
+            transform-origin: top left;
+        }
+
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Minimalist luxury dark aesthetic with clear MacBook */
+            background-image: url('https://images.unsplash.com/photo-1531297172864-459c3e2183db?q=80&w=1080&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.45;
+            filter: grayscale(40%) contrast(1.2) brightness(0.5);
+        }
+
+        .bg-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(5, 5, 5, 0.4) 0%, rgba(5, 5, 5, 0.95) 100%);
+            z-index: 1;
+        }
+
+        .content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 80px 100px 80px;
+            box-sizing: border-box;
+            z-index: 2;
+        }
+
+        .watermark {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            z-index: 2;
+            opacity: 0.6;
+        }
+
+        .watermark img {
+            height: 35px;
+        }
+
+        .watermark span {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ccc;
+        }
+
+        /* Tipografía general */
+        h1,
+        h2,
+        p,
+        .list-text {
+            margin: 0;
+            color: #f5f5f5;
+        }
+
+        h1 {
+            font-size: 75px;
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 55px;
+            font-weight: 300;
+            line-height: 1.3;
+        }
+
+        .list-text {
+            font-size: 50px;
+            font-weight: 300;
+            line-height: 1.5;
+            text-align: left;
+            margin-top: 30px;
+            color: #d0d0d0;
+        }
+
+        .highlight-bold {
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .highlight-italic-bold {
+            font-weight: 700;
+            font-style: italic;
+            color: #fff;
+        }
+
+        .spacing-large {
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- POST 1 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-1">
+                <div class="post-export-size" id="post-1">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content">
+                        <h1>EL CONTENIDO<br>ESTE 2026 NO ES<br>UGC.<br>ES FGC.</h1>
+                        <h2 class="spacing-large" style="font-weight: 400; font-size: 45px; letter-spacing: 1px;">
+                            FOUNDER GENERATED CONTENT.</h2>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 2 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-2">
+                <div class="post-export-size" id="post-2">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content">
+                        <h2>La gente ya no quiere<br>"alguien probando tu producto".</h2>
+                        <h2 class="spacing-large">Quiere saber <span class="highlight-italic-bold">quién</span><br>está
+                            detrás de la marca.</h2>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 3 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-3">
+                <div class="post-export-size" id="post-3">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content" style="align-items: flex-start; padding-left: 120px;">
+                        <h2>En <span class="highlight-italic-bold">2023</span> funcionaba:</h2>
+                        <div class="list-text">
+                            → reviews<br>
+                            → unboxings<br>
+                            → "me llegó esto y les cuento"
+                        </div>
+                        <h2 class="spacing-large">En <span class="highlight-italic-bold">2026</span> funciona:</h2>
+                        <div class="list-text">
+                            → decisiones<br>
+                            → procesos<br>
+                            → visión<br>
+                            → criterio
+                        </div>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 4 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-4">
+                <div class="post-export-size" id="post-4">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content" style="align-items: center; text-align: center;">
+                        <h2>Porque hoy no se compra solo un<br>producto. <span class="highlight-italic-bold">Se
+                                compra:</span></h2>
+                        <div class="list-text" style="text-align: center;">
+                            → la historia<br>
+                            → la mentalidad<br>
+                            → el estándar<br>
+                            → la forma de hacer las cosas
+                        </div>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 5 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-5">
+                <div class="post-export-size" id="post-5">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content">
+                        <h2>Las marcas sin cara venden<br>menos.<br>Porque en un mercado saturado,<br><span
+                                class="highlight-bold">la confianza es la nueva moneda.</span><br>Y la confianza se
+                            construye<br>mostrando liderazgo.</h2>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 6 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-6">
+                <div class="post-export-size" id="post-6">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content">
+                        <h2>Founder Generated Content es:</h2>
+                        <div class="list-text" style="text-align: center;">
+                            → explicar por qué elegís ese proveedor<br>
+                            → contar qué salió mal<br>
+                            → mostrar cómo tomás decisiones<br>
+                            → decir en qué no creés
+                        </div>
+                        <h2 class="spacing-large highlight-italic-bold">Eso genera comunidad real.</h2>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST 7 -->
+        <div class="post-wrapper">
+            <div class="post" id="preview-7">
+                <div class="post-export-size" id="post-7">
+                    <div class="bg-gradient"></div>
+                    <div class="bg-image"></div>
+                    <div class="content">
+                        <h2>Si tu marca depende solo de que<br>otros hablen por vos,<br>no estás construyendo marca.
+                        </h2>
+                        <h2 class="spacing-large" style="margin-bottom: 50px;">Estás alquilando atención.</h2>
+                        <h2 class="highlight-italic-bold" style="font-size: 50px;">Contactanos y te ayudamos con<br>tu
+                            contenido FGC.</h2>
+                    </div>
+                    <div class="watermark">
+                        <img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png"
+                            alt="GR Logo">
+                        <span>GR GUILLERMO RAMIREZ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

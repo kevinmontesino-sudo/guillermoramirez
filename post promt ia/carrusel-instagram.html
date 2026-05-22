@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrusel Instagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 24px;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .nav-hint {
+    color: #555;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* SLIDE WRAPPER */
+  .slide {
+    width: 400px;
+    height: 400px;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 36px 32px;
+  }
+
+  /* ── SLIDE 1 ── HOOK */
+  .s1 {
+    background: #0a0a0a;
+    border: 1px solid #1e1e1e;
+  }
+
+  .s1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(255,60,60,0.18) 0%, transparent 70%);
+  }
+
+  .s1 .tag {
+    position: absolute;
+    top: 22px; left: 22px;
+    background: #e8222a;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  .s1 .slide-num {
+    position: absolute;
+    top: 22px; right: 22px;
+    color: #333;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .s1 .icon {
+    font-size: 52px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .s1 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fff;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  .s1 h2 span {
+    color: #e8222a;
+  }
+
+  .s1 .sub {
+    font-size: 13px;
+    color: #555;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SLIDE 2 ── */
+  .s2 {
+    background: #fff;
+    justify-content: flex-start;
+    padding: 32px 30px;
+  }
+
+  .s2 .slide-num { position: absolute; top: 20px; right: 22px; color: #ccc; font-size: 11px; letter-spacing:1px; font-family:'Montserrat',sans-serif; font-weight:700; }
+
+  .s2 .big-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 100px;
+    font-weight: 900;
+    color: #f0f0f0;
+    line-height: 1;
+    position: absolute;
+    top: 10px; left: 20px;
+    z-index: 0;
+  }
+
+  .s2 .content {
+    position: relative;
+    z-index: 1;
+    text-align: left;
+    margin-top: 60px;
+  }
+
+  .s2 .pill {
+    display: inline-block;
+    background: #e8222a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 3px;
+    margin-bottom: 16px;
+  }
+
+  .s2 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #0a0a0a;
+    text-transform: uppercase;
+  }
+
+  .s2 h2 em {
+    font-style: normal;
+    color: #e8222a;
+  }
+
+  .s2 p {
+    font-size: 14px;
+    color: #666;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── SLIDE 3 ── */
+  .s3 {
+    background: #0a0a0a;
+    justify-content: flex-start;
+    padding: 30px 28px;
+    border: 1px solid #1e1e1e;
+  }
+
+  .s3 .slide-num { position: absolute; top: 20px; right: 22px; color: #333; font-size: 11px; letter-spacing:1px; }
+
+  .s3 .top-label {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .s3 .top-label .bar { flex: 1; height: 1px; background: #2a2a2a; }
+
+  .s3 .top-label span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #444;
+  }
+
+  .s3 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-align: left;
+    line-height: 1.25;
+    width: 100%;
+  }
+
+  .s3 h2 span { color: #e8222a; }
+
+  .s3 .feature-list {
+    width: 100%;
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .s3 .feat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #141414;
+    border: 1px solid #242424;
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .s3 .feat .icon { font-size: 20px; flex-shrink: 0; }
+
+  .s3 .feat .text {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.4;
+  }
+
+  .s3 .feat .text strong { color: #fff; display: block; font-size: 13px; }
+
+  /* ── SLIDE 4 ── */
+  .s4 {
+    background: #e8222a;
+    justify-content: center;
+    padding: 36px 32px;
+  }
+
+  .s4 .slide-num { position: absolute; top: 20px; right: 22px; color: rgba(255,255,255,0.3); font-size: 11px; letter-spacing:1px; }
+
+  .s4::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 18px,
+      rgba(0,0,0,0.06) 18px,
+      rgba(0,0,0,0.06) 19px
+    );
+  }
+
+  .s4 .inner { position: relative; z-index: 1; }
+
+  .s4 .quote-mark {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.2);
+    line-height: 0.7;
+    margin-bottom: 10px;
+  }
+
+  .s4 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .s4 .author {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── SLIDE 5 ── */
+  .s5 {
+    background: #fff;
+    justify-content: flex-start;
+    padding: 30px 28px;
+  }
+
+  .s5 .slide-num { position: absolute; top: 20px; right: 22px; color: #ccc; font-size: 11px; letter-spacing:1px; font-family:'Montserrat',sans-serif; font-weight:700; }
+
+  .s5 .tag {
+    display: inline-block;
+    background: #0a0a0a;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .s5 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #0a0a0a;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .s5 h2 span { color: #e8222a; }
+
+  .s5 .vs-block {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    width: 100%;
+  }
+
+  .s5 .vs-card {
+    flex: 1;
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .s5 .vs-no {
+    background: #fdf2f2;
+    border: 1px solid #fcd4d4;
+  }
+
+  .s5 .vs-yes {
+    background: #0a0a0a;
+    border: 1px solid #1e1e1e;
+  }
+
+  .s5 .vs-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .s5 .vs-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .s5 .vs-no .vs-name { color: #bbb; }
+  .s5 .vs-yes .vs-name { color: #fff; }
+
+  .s5 .vs-desc {
+    font-size: 11px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .s5 .vs-no .vs-desc { color: #e8222a; }
+  .s5 .vs-yes .vs-desc { color: #4caf87; }
+
+  /* ── SLIDE 6 ── CTA */
+  .s6 {
+    background: #0a0a0a;
+    border: 1px solid #1e1e1e;
+    justify-content: center;
+    padding: 36px 32px;
+  }
+
+  .s6::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(232,34,42,0.15) 0%, transparent 65%);
+  }
+
+  .s6 .slide-num { position: absolute; top: 20px; right: 22px; color: #333; font-size: 11px; letter-spacing:1px; }
+
+  .s6 .inner { position: relative; z-index: 1; }
+
+  .s6 .cta-tag {
+    display: inline-block;
+    background: #e8222a;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .s6 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  .s6 h2 span { color: #e8222a; }
+
+  .s6 .action {
+    margin-top: 24px;
+    background: #fff;
+    color: #0a0a0a;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: inline-block;
+  }
+
+  .s6 .action em {
+    font-style: normal;
+    color: #e8222a;
+  }
+
+  .s6 .footnote {
+    font-size: 11px;
+    color: #333;
+    margin-top: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  /* LABEL BELOW */
+  .slide-label {
+    color: #333;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: -10px;
+  }
+</style>
+</head>
+<body>
+
+<p class="nav-hint">↓ Las 6 slides del carrusel</p>
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="tag">Para dueños de negocio</div>
+  <div class="slide-num">01 / 06</div>
+  <div class="icon">💸</div>
+  <h2>Esto te está<br><span>costando plata</span><br>ahora mismo</h2>
+  <p class="sub">Seguí leyendo →</p>
+</div>
+<p class="slide-label">Slide 1 — Hook</p>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="slide-num">02 / 06</div>
+  <div class="big-num">!</div>
+  <div class="content">
+    <div class="pill">El problema</div>
+    <h2>Un mal cálculo<br>de mark-up puede<br>ser <em>fatal</em> para<br>tu negocio</h2>
+    <p>Muchos emprendedores fijan precios a ojo y sin darse cuenta trabajan para pagar costos, no para ganar.</p>
+  </div>
+</div>
+<p class="slide-label">Slide 2 — Problema</p>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="slide-num">03 / 06</div>
+  <div class="top-label">
+    <div class="bar"></div>
+    <span>La solución</span>
+    <div class="bar"></div>
+  </div>
+  <h2>Con este prompt<br>vas a calcular<br>el valor <span>exacto</span><br>de tu producto</h2>
+  <div class="feature-list">
+    <div class="feat">
+      <div class="icon">📦</div>
+      <div class="text"><strong>Costos + Transporte</strong>Todo desglosado por unidad</div>
+    </div>
+    <div class="feat">
+      <div class="icon">🏛️</div>
+      <div class="text"><strong>IVA + Ingresos Brutos</strong>Impuestos reales de Argentina</div>
+    </div>
+    <div class="feat">
+      <div class="icon">💳</div>
+      <div class="text"><strong>Cuotas + Descuentos</strong>Sin que te coma la ganancia</div>
+    </div>
+  </div>
+</div>
+<p class="slide-label">Slide 3 — Solución</p>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="slide-num">04 / 06</div>
+  <div class="inner">
+    <div class="quote-mark">"</div>
+    <h2>Una inteligencia<br>artificial usada<br>correctamente<br>puede ser tu<br>mejor aliado</h2>
+    <p class="author">— para tu empresa</p>
+  </div>
+</div>
+<p class="slide-label">Slide 4 — Credibilidad</p>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="slide-num">05 / 06</div>
+  <div class="tag">Ojo con esto</div>
+  <h2>No uses<br>cualquier <span>IA</span></h2>
+  <div class="vs-block">
+    <div class="vs-card vs-no">
+      <div class="vs-icon">🚫</div>
+      <div class="vs-name">ChatGPT</div>
+      <div class="vs-desc">Ya no alcanza para esto</div>
+    </div>
+    <div class="vs-card vs-yes">
+      <div class="vs-icon">✦</div>
+      <div class="vs-name">Claude</div>
+      <div class="vs-desc">Calculé el % ideal de mis productos</div>
+    </div>
+  </div>
+</div>
+<p class="slide-label">Slide 5 — Diferenciación</p>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="slide-num">06 / 06</div>
+  <div class="inner">
+    <div class="cta-tag">Acción ahora</div>
+    <h2>Comentá<br><span>"PROMPT"</span><br>y te lo<br>mando</h2>
+    <div class="action">Comentar <em>PROMPT</em> →</div>
+    <p class="footnote">Gratis · Sin vueltas · Para tu negocio</p>
+  </div>
+</div>
+<p class="slide-label">Slide 6 — CTA</p>
+
+</body>
+</html>

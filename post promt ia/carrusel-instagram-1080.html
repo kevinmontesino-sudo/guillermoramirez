@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrusel Instagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 108px 54px;
+    gap: 65px;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .nav-hint {
+    color: #555;
+    font-size: 35px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  /* SLIDE WRAPPER */
+  .slide {
+    width: 1080px;
+    height: 1080px;
+    border-radius: 43px;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 97px 86px;
+  }
+
+  /* ── SLIDE 1 ── HOOK */
+  .s1 {
+    background: url('bg_slide_1.png') center/cover no-repeat, #0a0a0a;
+    border: 3px solid #1e1e1e;
+  }
+
+  .s1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(255,60,60,0.18) 0%, transparent 70%);
+  }
+
+  .s1 .tag {
+    position: absolute;
+    top: 59px; left: 59px;
+    background: #e8222a;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 7px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 5px;
+  }
+
+  .s1 .slide-num {
+    position: absolute;
+    top: 59px; right: 59px;
+    color: #333;
+    font-size: 30px;
+    letter-spacing: 3px;
+  }
+
+  .s1 .icon {
+    font-size: 140px;
+    margin-bottom: 49px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .s1 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fff;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  .s1 h2 span {
+    color: #e8222a;
+  }
+
+  .s1 .sub {
+    font-size: 35px;
+    color: #555;
+    margin-top: 32px;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SLIDE 2 ── */
+  .s2 {
+    background: url('bg_slide_2.png') center/cover no-repeat, #fff;
+    justify-content: flex-start;
+    padding: 86px 81px;
+  }
+
+  .s2 .slide-num { position: absolute; top: 54px; right: 59px; color: #ccc; font-size: 30px; letter-spacing:3px; font-family:'Montserrat',sans-serif; font-weight:700; }
+
+  .s2 .big-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 270px;
+    font-weight: 900;
+    color: #f0f0f0;
+    line-height: 1;
+    position: absolute;
+    top: 27px; left: 54px;
+    z-index: 0;
+  }
+
+  .s2 .content {
+    position: relative;
+    z-index: 1;
+    text-align: left;
+    margin-top: 162px;
+  }
+
+  .s2 .pill {
+    display: inline-block;
+    background: #e8222a;
+    color: #fff;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 8px;
+    margin-bottom: 43px;
+  }
+
+  .s2 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 70px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #0a0a0a;
+    text-transform: uppercase;
+  }
+
+  .s2 h2 em {
+    font-style: normal;
+    color: #e8222a;
+  }
+
+  .s2 p {
+    font-size: 38px;
+    color: #666;
+    margin-top: 38px;
+    line-height: 1.6;
+  }
+
+  /* ── SLIDE 3 ── */
+  .s3 {
+    background: url('bg_slide_3.png') center/cover no-repeat, #0a0a0a;
+    background-blend-mode: overlay;
+    justify-content: flex-start;
+    padding: 81px 76px;
+    border: 3px solid #1e1e1e;
+  }
+
+  .s3 .slide-num { position: absolute; top: 54px; right: 59px; color: #333; font-size: 30px; letter-spacing:3px; }
+
+  .s3 .top-label {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 27px;
+    margin-bottom: 43px;
+  }
+
+  .s3 .top-label .bar { flex: 1; height: 3px; background: #2a2a2a; }
+
+  .s3 .top-label span {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #444;
+  }
+
+  .s3 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 56px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-align: left;
+    line-height: 1.2;
+    width: 100%;
+  }
+
+  .s3 h2 span { color: #e8222a; }
+
+  .s3 .feature-list {
+    width: 100%;
+    margin-top: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .s3 .feat {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: #141414;
+    border: 3px solid #242424;
+    border-radius: 22px;
+    padding: 26px 32px;
+    text-align: left;
+  }
+
+  .s3 .feat .icon { font-size: 54px; flex-shrink: 0; }
+
+  .s3 .feat .text {
+    font-size: 35px;
+    color: #aaa;
+    line-height: 1.4;
+  }
+
+  .s3 .feat .text strong { color: #fff; display: block; font-size: 35px; }
+
+  /* ── SLIDE 4 ── */
+  .s4 {
+    background: url('bg_slide_4.png') center/cover no-repeat, #e8222a;
+    justify-content: center;
+    padding: 97px 86px;
+  }
+
+  .s4 .slide-num { position: absolute; top: 54px; right: 59px; color: rgba(255,255,255,0.3); font-size: 30px; letter-spacing:3px; }
+
+  .s4::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 49px,
+      rgba(0,0,0,0.06) 49px,
+      rgba(0,0,0,0.06) 51px
+    );
+  }
+
+  .s4 .inner { position: relative; z-index: 1; }
+
+  .s4 .quote-mark {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 216px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.2);
+    line-height: 0.7;
+    margin-bottom: 27px;
+  }
+
+  .s4 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 59px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .s4 .author {
+    font-size: 32px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 49px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* ── SLIDE 5 ── */
+  .s5 {
+    background: url('bg_slide_5.png') center/cover no-repeat, #fff;
+    justify-content: flex-start;
+    padding: 81px 76px;
+  }
+
+  .s5 .slide-num { position: absolute; top: 54px; right: 59px; color: #ccc; font-size: 30px; letter-spacing:3px; font-family:'Montserrat',sans-serif; font-weight:700; }
+
+  .s5 .tag {
+    display: inline-block;
+    background: #0a0a0a;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 5px;
+    margin-bottom: 43px;
+  }
+
+  .s5 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 59px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #0a0a0a;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .s5 h2 span { color: #e8222a; }
+
+  .s5 .vs-block {
+    display: flex;
+    gap: 27px;
+    margin-top: 59px;
+    width: 100%;
+  }
+
+  .s5 .vs-card {
+    flex: 1;
+    border-radius: 27px;
+    padding: 43px 32px;
+    text-align: center;
+  }
+
+  .s5 .vs-no {
+    background: #fdf2f2;
+    border: 3px solid #fcd4d4;
+  }
+
+  .s5 .vs-yes {
+    background: #0a0a0a;
+    border: 3px solid #1e1e1e;
+  }
+
+  .s5 .vs-icon { font-size: 76px; margin-bottom: 22px; }
+
+  .s5 .vs-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 35px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .s5 .vs-no .vs-name { color: #bbb; }
+  .s5 .vs-yes .vs-name { color: #fff; }
+
+  .s5 .vs-desc {
+    font-size: 30px;
+    margin-top: 16px;
+    line-height: 1.4;
+  }
+
+  .s5 .vs-no .vs-desc { color: #e8222a; }
+  .s5 .vs-yes .vs-desc { color: #4caf87; }
+
+  /* ── SLIDE 6 ── CTA */
+  .s6 {
+    background: url('bg_slide_6.png') center/cover no-repeat, #0a0a0a;
+    background-blend-mode: overlay;
+    border: 3px solid #1e1e1e;
+    justify-content: center;
+    padding: 97px 86px;
+  }
+
+  .s6::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(232,34,42,0.15) 0%, transparent 65%);
+  }
+
+  .s6 .slide-num { position: absolute; top: 54px; right: 59px; color: #333; font-size: 30px; letter-spacing:3px; }
+
+  .s6 .inner { position: relative; z-index: 1; }
+
+  .s6 .cta-tag {
+    display: inline-block;
+    background: #e8222a;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    padding: 16px 38px;
+    border-radius: 5px;
+    margin-bottom: 54px;
+  }
+
+  .s6 h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 81px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  .s6 h2 span { color: #e8222a; }
+
+  .s6 .action {
+    margin-top: 65px;
+    background: #fff;
+    color: #0a0a0a;
+    border-radius: 22px;
+    padding: 38px 65px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: inline-block;
+  }
+
+  .s6 .action em {
+    font-style: normal;
+    color: #e8222a;
+  }
+
+  .s6 .footnote {
+    font-size: 30px;
+    color: #333;
+    margin-top: 43px;
+    letter-spacing: 1px;
+  }
+
+  /* LABEL BELOW */
+  .slide-label {
+    color: #333;
+    font-size: 30px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: -27px;
+  }
+
+  /* WATERMARK */
+  .watermark {
+    position: absolute;
+    bottom: 43px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    z-index: 10;
+    opacity: 0.4;
+  }
+  .watermark img {
+    height: 38px;
+  }
+  .watermark span {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .s2 .watermark {
+    opacity: 0.3;
+  }
+  .s2 .watermark img {
+    filter: invert(1);
+  }
+  .s2 .watermark span {
+    color: #000;
+  }
+
+  .s5 .watermark {
+    opacity: 0.3;
+  }
+  .s5 .watermark img {
+    filter: invert(1);
+  }
+  .s5 .watermark span {
+    color: #000;
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+<style>
+  #download-btn {
+    position: fixed; top: 20px; right: 20px; background: #e8222a; color: #fff; border: none; padding: 20px 30px; font-size: 24px; font-weight: bold; border-radius: 8px; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(232,34,42,0.4);
+  }
+  #download-btn:hover { background: #ff333b; }
+</style>
+</head>
+<body>
+
+<p class="nav-hint">↓ Las 6 slides del carrusel</p>
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="tag">Para dueños de negocio</div>
+  <div class="slide-num">01 / 06</div>
+  <div class="icon">💸</div>
+  <h2>Esto te está<br><span>costando plata</span><br>ahora mismo</h2>
+  <p class="sub">Seguí leyendo →</p>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 1 — Hook</p>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="slide-num">02 / 06</div>
+  <div class="big-num">!</div>
+  <div class="content">
+    <div class="pill">El problema</div>
+    <h2>El mal cálculo<br>de mark-up puede<br>ser <em>fatal</em> para<br>tu negocio</h2>
+    <p>Muchos emprendedores fijan precios a ojo y sin darse cuenta trabajan para pagar costos, no para ganar.</p>
+  </div>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 2 — Problema</p>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="slide-num">03 / 06</div>
+  <div class="top-label">
+    <div class="bar"></div>
+    <span>La solución</span>
+    <div class="bar"></div>
+  </div>
+  <h2>Este prompt<br>desglosa <span>costos</span>,<br><span>impuestos</span> y<br><span>cuotas</span></h2>
+  <div class="feature-list">
+    <div class="feat">
+      <div class="icon">📦</div>
+      <div class="text"><strong>Costos + Transporte</strong>Todo desglosado por unidad</div>
+    </div>
+    <div class="feat">
+      <div class="icon">🏛️</div>
+      <div class="text"><strong>IVA + Ingresos Brutos</strong>Impuestos reales de Argentina</div>
+    </div>
+    <div class="feat">
+      <div class="icon">💳</div>
+      <div class="text"><strong>Cuotas + Descuentos</strong>Sin que te coma la ganancia</div>
+    </div>
+  </div>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 3 — Solución</p>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="slide-num">04 / 06</div>
+  <div class="inner">
+    <div class="quote-mark">"</div>
+    <h2>Una inteligencia<br>artificial usada<br>correctamente<br>puede ser tu<br>mejor aliado</h2>
+    <p class="author">— para tu empresa</p>
+  </div>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 4 — Credibilidad</p>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="slide-num">05 / 06</div>
+  <div class="tag">Ojo con esto</div>
+  <h2>No uses<br>cualquier <span>IA</span></h2>
+  <div class="vs-block">
+    <div class="vs-card vs-no">
+      <div class="vs-icon">🚫</div>
+      <div class="vs-name">ChatGPT</div>
+      <div class="vs-desc">Ya no alcanza para esto</div>
+    </div>
+    <div class="vs-card vs-yes">
+      <div class="vs-icon">✦</div>
+      <div class="vs-name">Claude</div>
+      <div class="vs-desc">Calculé el % ideal de mis productos</div>
+    </div>
+  </div>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 5 — Diferenciación</p>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="slide-num">06 / 06</div>
+  <div class="inner">
+    <div class="cta-tag">Acción ahora</div>
+    <h2>Comentá<br><span>"PROMPT"</span><br>y te lo<br>mando</h2>
+    <div class="action">Comentar <em>PROMPT</em> →</div>
+    <p class="footnote">Gratis · Sin vueltas · Para tu negocio</p>
+  </div>
+  <div class="watermark"><img src="/Users/usuario/.gemini/antigravity/brain/cb8c2350-45e6-4e8b-ba14-fab6f3046330/gr_balanced_refined_weight_1773094268682.png" alt="GR Logo"><span>GR GUILLERMO RAMIREZ</span></div>
+</div>
+<p class="slide-label">Slide 6 — CTA</p>
+
+
+<button id="download-btn">⬇ Descargar Imágenes (1080x1080)</button>
+<script>
+document.getElementById('download-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('download-btn');
+    btn.innerText = "Generando...";
+    const slides = document.querySelectorAll('.slide');
+    for (let i = 0; i < slides.length; i++) {
+        // pixelRatio: 2 hace que se renderice a doble resolución (2160x2160) y se vea híper nítido en redes
+        const dataUrl = await htmlToImage.toPng(slides[i], { quality: 1.0, pixelRatio: 2 });
+        const link = document.createElement('a');
+        link.download = `slide_inst_${i+1}.png`;
+        link.href = dataUrl;
+        link.click();
+        // small wait
+        await new Promise(r => setTimeout(r, 500));
+    }
+    btn.innerText = "✅ Descargas Listas";
+    setTimeout(() => btn.innerText = "⬇ Descargar Imágenes (1080x1080)", 3000);
+});
+</script>
+
+</body>
+</html>
