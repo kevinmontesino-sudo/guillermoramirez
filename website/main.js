@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { type: 'command', text: 'systemctl status automated-leads' },
             { type: 'instant', html: '<div class="terminal-line t-success">● active (running) - "Automatizá tus leads con IA. Cada minuto vale."</div>' },
             { type: 'pause', duration: 400 },
-            { type: 'command', text: 'guille-engine --optimize' },
+            { type: 'command', text: 'tuempresa-engine --optimize' },
             { type: 'instant', html: '<div class="terminal-line t-success">✓ INFRASTRUCTURE UPGRADE: "Subí a otro nivel. Automatizá y ganá." [Success]</div>' },
             { type: 'pause', duration: 1500 }
         ];
