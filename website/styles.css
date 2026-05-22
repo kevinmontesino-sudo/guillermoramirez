@@ -663,6 +663,67 @@ a.mask-text {
 }
 
 /* ==========================================================================
+   PREMIUM CUSTOM INTERACTIVE PIXELS
+   ========================================================================== */
+/* Scroll Progress Bar at the top of viewport */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: linear-gradient(90deg, #FF5E00, #FF2E00);
+    z-index: 1000;
+    transition: width 0.1s ease-out;
+}
+
+/* Pulsating Accent Dot Indicator */
+.pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #FF2E00;
+    border-radius: 50%;
+    margin-left: 8px;
+    vertical-align: middle;
+    box-shadow: 0 0 0 0 rgba(255, 46, 0, 0.7);
+    animation: pulse-glow 1.8s infinite;
+}
+
+@keyframes pulse-glow {
+    0% {
+        transform: scale(0.9);
+        box-shadow: 0 0 0 0 rgba(255, 46, 0, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 8px rgba(255, 46, 0, 0);
+    }
+    100% {
+        transform: scale(0.9);
+        box-shadow: 0 0 0 0 rgba(255, 46, 0, 0);
+    }
+}
+
+/* Card Sweeping Hover Light Glow */
+.system-card::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    width: 0%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #FF2E00, transparent);
+    transition: width 0.8s var(--ease-bouncy), left 0.8s var(--ease-bouncy);
+    opacity: 0.8;
+}
+
+.system-card:hover::after {
+    width: 100%;
+    left: 0%;
+}
+
+/* ==========================================================================
    RESPONSIVE (The Best Responsive in History)
    ========================================================================== */
 @media (max-width: 1024px) {

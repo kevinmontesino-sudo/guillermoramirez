@@ -71,4 +71,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // 4. PREMIUM SCROLL PROGRESS TRACKER
+    const progressIndicator = document.querySelector('.scroll-progress');
+    if (progressIndicator) {
+        window.addEventListener('scroll', () => {
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (totalHeight > 0) {
+                const progress = (window.scrollY / totalHeight) * 100;
+                progressIndicator.style.width = `${progress}%`;
+            }
+        });
+    }
+
 });
