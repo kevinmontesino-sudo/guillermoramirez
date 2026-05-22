@@ -24,14 +24,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revealElements.forEach(el => revealObserver.observe(el));
 
-    // 2. NAVBAR BLEND MODE OPTIMIZATION (Optional smooth hide/show)
-    // The navbar uses mix-blend-mode: difference, which feels very 'Pro'.
-    // We make sure it animates in immediately on load.
+    // 2. NAVBAR BLEND MODE & SCROLL OPTIMIZATION
     const navBar = document.querySelector('.navbar');
     if (navBar) {
         setTimeout(() => {
             navBar.classList.add('active');
         }, 100); // Slight delay for critical path render
+
+        // Add scrolled class for glassmorphic transition
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navBar.classList.add('scrolled');
+            } else {
+                navBar.classList.remove('scrolled');
+            }
+        });
     }
 
     // 3. SLEEK MOBILE MENU TRIGGER
