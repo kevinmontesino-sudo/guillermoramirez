@@ -31,14 +31,14 @@ document.addEventListener('DOMContentLoaded', () => {
             navBar.classList.add('active');
         }, 100); // Slight delay for critical path render
 
-        // Add scrolled class for glassmorphic transition
+        // Add scrolled class for glassmorphic transition (using passive scroll listener for buttery performance)
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
                 navBar.classList.add('scrolled');
             } else {
                 navBar.classList.remove('scrolled');
             }
-        });
+        }, { passive: true });
     }
 
     // 3. SLEEK MOBILE MENU TRIGGER
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. PREMIUM SCROLL PROGRESS TRACKER
+    // 4. PREMIUM SCROLL PROGRESS TRACKER (using passive scroll listener for performance)
     const progressIndicator = document.querySelector('.scroll-progress');
     if (progressIndicator) {
         window.addEventListener('scroll', () => {
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const progress = (window.scrollY / totalHeight) * 100;
                 progressIndicator.style.width = `${progress}%`;
             }
-        });
+        }, { passive: true });
     }
 
     // 5. TECH TERMINAL TYPEWRITER EFFECT

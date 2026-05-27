@@ -7,8 +7,8 @@
     <title>Guillermo Ramírez | Ventas & Tracción Real</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Using ultra-heavy Inter for headings and thin Inter for body to mimic high-end sports/tech styling -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;800;900&display=swap" rel="stylesheet">
+    <!-- Using premium geometric Outfit for clean, high-end tech styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -22,7 +22,8 @@
         <div class="mobile-menu-links">
             <a href="#about" class="mobile-link">01. MANIFIESTO</a>
             <a href="#system" class="mobile-link">02. CÓMO LABURO</a>
-            <a href="servicios.html" class="mobile-link">03. SISTEMAS</a>
+            <a href="#podcast" class="mobile-link mobile-btn-podcast">EL DIRECTORIO</a>
+            <a href="servicios.html" class="mobile-link mobile-btn-systems">SISTEMAS [INVERSIÓN]</a>
         </div>
     </div>
 
@@ -34,7 +35,8 @@
         <div class="nav-links">
             <a href="#about" class="mask-text">01. MANIFIESTO</a>
             <a href="#system" class="mask-text delay-1">02. CÓMO LABURO</a>
-            <a href="servicios.html" class="mask-text delay-2" style="color: #00FF88;">03. SISTEMAS /</a>
+            <a href="#podcast" class="mask-text delay-2 nav-btn-podcast">EL DIRECTORIO</a>
+            <a href="servicios.html" class="mask-text delay-3 nav-btn-systems">SISTEMAS</a>
         </div>
         <button class="menu-toggle" aria-label="Abrir menú">
             <span class="menu-bar"></span>
@@ -173,25 +175,118 @@
         </div>
     </section>
 
-    <!-- SERVICES / BLOQUES DESTACADOS -->
-    <section id="services" class="section-pad bg-white">
-        <div class="container format-list">
-            <div class="reveal-mask mb-xl">
-                <span class="giant-number mask-text">03</span>
-                <h2 class="section-title mask-text" style="text-transform: uppercase;">BLOQUES DESTACADOS.</h2>
-                <p class="mask-text" style="font-size: 1.25rem; color: var(--color-gray); margin-top: 1.5rem; max-width: 650px; line-height: 1.4;">Estructura comercial, liderazgo y acción operativa en el mundo real.</p>
+    <!-- PODCAST SECTION (Redesigned: High-End Typographic & Spacious Portfolio Editorial) -->
+    <section id="podcast" class="section-pad bg-black">
+        <div class="container">
+            <!-- Top Section Header -->
+            <div class="podcast-header reveal-mask mb-xl">
+                <span class="giant-number outline-num mask-text">03</span>
+                <h2 class="section-title text-white mask-text">EL DIRECTORIO. <span class="coming-soon-badge-inline">EL PODCAST</span></h2>
             </div>
 
-            <ul class="mega-list">
-                <li class="list-item">
-                    <div class="reveal-mask"><a href="#" class="mask-text" style="pointer-events: none;">ESTRUCTURA COMERCIAL /</a></div>
-                    <div class="reveal-mask delay-1"><span class="mask-text list-desc">Estructurado para optimizar procesos comerciales, maximizar la eficiencia en la gestión de equipos y proteger la rentabilidad en contextos de alta incertidumbre.</span></div>
-                </li>
-                <li class="list-item">
-                    <div class="reveal-mask"><a href="#" class="mask-text" style="pointer-events: none;">LIDERAZGO Y ACCIÓN /</a></div>
-                    <div class="reveal-mask delay-1"><span class="mask-text list-desc">El verdadero liderazgo no se demuestra en la teoría de un aula, sino en la capacidad de mantener a un equipo motivado, enfocado y ejecutando bajo presión. Si tu negocio está estancado en la planificación, es el momento de actuar.</span></div>
-                </li>
-            </ul>
+            <!-- Part 1: Split Portfolio Showcase (Portrait Photo + Concept) -->
+            <div class="podcast-portfolio-hero">
+                <!-- Left Side: Large portrait format image -->
+                <div class="podcast-portfolio-portrait reveal-image">
+                    <div class="photo-wrapper">
+                        <img src="assets/directorio_1.jpg" alt="Guillermo Ramírez - El Directorio" class="zoom-out-img">
+                    </div>
+                    <!-- Subtle clean micro equalizer -->
+                    <div class="audio-wave-overlay">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Big Typography Concept Details -->
+                <div class="podcast-portfolio-details">
+                    <div class="reveal-mask">
+                        <span class="portfolio-tag">04 / EL PODCAST</span>
+                    </div>
+                    <div class="reveal-mask" style="margin-top: 1rem;">
+                        <h3 class="portfolio-headline mask-text text-white">EL DETRÁS DE ESCENA DEL ECOSISTEMA EMPRENDEDOR.</h3>
+                    </div>
+                    <div class="reveal-mask" style="margin-top: 1.5rem;">
+                        <h3 class="portfolio-subheadline mask-text" style="color: var(--color-accent); font-size: clamp(1.8rem, 3.5vw, 3rem); font-weight: 900; line-height: 1.1; text-transform: uppercase;">SIN FILTROS. SIN TEORÍA BARATA.</h3>
+                    </div>
+                    
+                    <div class="reveal-mask delay-1" style="margin-top: 1.5rem;">
+                        <div class="podcast-live-badge-clean">
+                            <span class="live-dot"></span>
+                            <span class="live-text">REC ● AUDIO DESDE LA TRINCHERA</span>
+                        </div>
+                    </div>
+
+                    <div class="reveal-mask delay-2" style="margin-top: 2rem;">
+                        <p class="portfolio-desc mask-text text-gray" style="font-size: 1.15rem; font-weight: 300; line-height: 1.7; color: var(--color-gray);">
+                            A este podcast invitamos a emprendedores para hablar verdaderamente de lo que importa: el barro, los altibajos y las decisiones de alto riesgo. Sin filtros ni historias de éxito romantizadas. Vas a escuchar cómo se gestionan las crisis, qué se hace cuando las papas queman y cómo dar ese salto de fe que separa a los planificadores de los ejecutores.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 2: Spacious Details & Secondary Image -->
+            <div class="podcast-portfolio-grid">
+                
+                <!-- Left Side: Large Spacious Pillars list in 2x2 grid -->
+                <div class="podcast-pillars-portfolio">
+                    <div class="reveal-mask mb-lg">
+                        <h4 class="portfolio-subheading">EJES CLAVE DE EJECUCIÓN:</h4>
+                    </div>
+
+                    <div class="pillars-grid-2x2">
+                        <!-- Pillar 1 -->
+                        <div class="pillar-block reveal-mask">
+                            <div class="pillar-meta">
+                                <span class="pillar-num">01</span>
+                                <h4 class="pillar-title">GESTIONAR EL RIESGO REAL</h4>
+                            </div>
+                            <p class="pillar-body">Cómo animarse a dar ese paso crucial cuando todo está en juego, minimizando la parálisis por análisis y gestionando el miedo al fracaso en el terreno comercial.</p>
+                        </div>
+
+                        <!-- Pillar 2 -->
+                        <div class="pillar-block reveal-mask delay-1">
+                            <div class="pillar-meta">
+                                <span class="pillar-num">02</span>
+                                <h4 class="pillar-title">LA ANATOMÍA DE LOS ALTIBAJOS</h4>
+                            </div>
+                            <p class="pillar-body">La cruda reality de manejar la incertidumbre y la frustración operativa sin perder el rumbo. El manejo emocional y la resiliencia detrás de una PyME en crecimiento.</p>
+                        </div>
+
+                        <!-- Pillar 3 -->
+                        <div class="pillar-block reveal-mask delay-2">
+                            <div class="pillar-meta">
+                                <span class="pillar-num">03</span>
+                                <h4 class="pillar-title">SOLUCIONES DE EXPERIENCIA</h4>
+                            </div>
+                            <p class="pillar-body">Analizar problemas comunes que todo negocio enfrenta, sin importar el rubro, para encontrar respuestas prácticas y reales que ya fueron validadas con la práctica.</p>
+                        </div>
+
+                        <!-- Pillar 4 -->
+                        <div class="pillar-block reveal-mask delay-3">
+                            <div class="pillar-meta">
+                                <span class="pillar-num">04</span>
+                                <h4 class="pillar-title">HISTORIAS DE TRINCHERA</h4>
+                            </div>
+                            <p class="pillar-body">Casos reales de aciertos y errores contados por sus propios protagonistas, extrayendo el aprendizaje directo del comercio real. Cero teoría, 100% realidad.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Secondary Photo as dynamic landscape banner with custom caption -->
+                <div class="podcast-portfolio-banner reveal-image">
+                    <div class="photo-wrapper">
+                        <img src="assets/directorio_2.jpg" alt="Estudio del Podcast El Directorio" class="zoom-out-img">
+                    </div>
+                    <div class="banner-caption">
+                        <span>[REGISTRO FOTOGRÁFICO // ESTUDIO DE GRABACIÓN - BUENOS AIRES]</span>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </section>
 
@@ -209,7 +304,7 @@
                     <p class="mask-text text-gray">© 2026 GUILLERMO RAMÍREZ.</p>
                 </div>
                 <div class="social-links">
-                    <div class="reveal-mask"><a href="#" class="mask-text hover-line">INSTAGRAM</a></div>
+                    <div class="reveal-mask"><a href="https://www.instagram.com/guillermoramiez95/" target="_blank" rel="noopener" class="mask-text hover-line">INSTAGRAM</a></div>
                     <div class="reveal-mask delay-1"><a href="#" class="mask-text hover-line">LINKEDIN</a></div>
                     <div class="reveal-mask delay-2"><a href="#" class="mask-text hover-line">CONTACTO</a></div>
                 </div>

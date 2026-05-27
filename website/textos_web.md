@@ -63,7 +63,26 @@ El verdadero liderazgo no se demuestra en la teoría de un aula, sino en la capa
 
 ---
 
-## 6. Cierre (Footer)
+## 6. Podcast (Próximamente)
+
+### Título de la Sección
+PODCAST (PRÓXIMAMENTE)
+
+### Frase de Entrada / Titular
+El detrás de escena del ecosistema emprendedor. Sin filtros, sin teoría barata.
+
+### Descripción del Podcast
+A este podcast invitamos a emprendedores para hablar verdaderamente de lo que importa: el barro, los altibajos y las decisiones de alto riesgo. Sin filtros ni historias de éxito romantizadas. Vas a escuchar cómo se gestionan las crisis, qué se hace cuando las papas queman y cómo dar ese salto de fe que separa a los planificadores de los ejecutores.
+
+### Temas clave que desmenuzamos (Pilares)
+1. **Gestionar el Riesgo Real:** Cómo animarse a dar ese paso crucial cuando todo está en juego, minimizando la parálisis por análisis y gestionando el miedo al fracaso en el terreno comercial.
+2. **La Anatomía de los Altibajos:** La cruda realidad de manejar la incertidumbre y la frustración operativa sin perder el rumbo. El manejo emocional y la resiliencia detrás de una PyME en crecimiento.
+3. **Soluciones de Experiencia:** Analizar problemas comunes que todo negocio enfrenta, sin importar el rubro, para encontrar respuestas prácticas y reales que ya fueron validadas con la práctica.
+4. **Historias de Trinchera:** Casos reales de aciertos y errores contados por sus propios protagonistas, extrayendo el aprendizaje directo del comercio real. Cero teoría, 100% realidad.
+
+---
+
+## 7. Cierre (Footer)
 
 ### Texto de Validación (Redes Sociales)
 No me creas a mí. Mirá los videos, analizá los procesos y fijate si te sirve. La validación está en la práctica diaria.
