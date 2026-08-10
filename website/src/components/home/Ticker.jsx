@@ -1,0 +1,14 @@
+export default function Ticker() {
+  return (
+    <div className="ticker-section">
+      <div className="ticker-wrap">
+        <div className="ticker-content">
+          <span>CRECIMIENTO REAL • PROCESOS TRANSPARENTES • APRENDER DEL ERROR • EQUIPOS QUE FUNCIONAN • X MENOS MAS PRENDAS • RESULTADOS MEDIBLES • </span>
+          <span>CRECIMIENTO REAL • PROCESOS TRANSPARENTES • APRENDER DEL ERROR • EQUIPOS QUE FUNCIONAN • X MENOS MAS PRENDAS • RESULTADOS MEDIBLES • </span>
+          <span>CRECIMIENTO REAL • PROCESOS TRANSPARENTES • APRENDER DEL ERROR • EQUIPOS QUE FUNCIONAN • X MENOS MAS PRENDAS • RESULTADOS MEDIBLES • </span>
+          <span>CRECIMIENTO REAL • PROCESOS TRANSPARENTES • APRENDER DEL ERROR • EQUIPOS QUE FUNCIONAN • X MENOS MAS PRENDAS • RESULTADOS MEDIBLES • </span>
+        </div>
+      </div>
+    </div>
+  );
+}
