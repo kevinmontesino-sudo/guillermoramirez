@@ -1,44 +1,32 @@
-import { useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import useScrollNavbar from '../hooks/useScrollNavbar';
+import { useLocation } from 'react-router-dom';
+import PillNav from './PillNav';
 
-export default function Navbar({ onMenuToggle, isMenuOpen }) {
-  const navRef = useRef(null);
+export default function Navbar() {
   const location = useLocation();
   const isSistemas = location.pathname === '/sistemas';
 
-  useScrollNavbar(navRef, { skipScrollToggle: isSistemas });
+  // En home los anchors son locales (#about); desde /sistemas hay que volver a "/"
+  const anchor = (hash) => (isSistemas ? `/${hash}` : hash);
+
+  const items = [
+    { label: '01. Manifiesto', href: anchor('#about') },
+    { label: '02. Cómo laburo', href: anchor('#system') },
+    { label: 'El Directorio', href: anchor('#podcast') },
+    { label: 'Sistemas', href: '/sistemas' },
+  ];
 
   return (
-    <nav className={`navbar reveal-mask${isSistemas ? ' scrolled' : ''}`} ref={navRef}>
-      <div className="nav-brand">
-        {isSistemas ? (
-          <Link to="/" className="mask-text" style={{ color: 'inherit', textDecoration: 'none' }}>GUILLERMO RAMÍREZ</Link>
-        ) : (
-          <span className="mask-text">GUILLERMO RAMÍREZ</span>
-        )}
-      </div>
-      <div className="nav-links">
-        {isSistemas ? (
-          <>
-            <Link to="/#about" className="mask-text">01. MANIFIESTO</Link>
-            <Link to="/#system" className="mask-text delay-1">02. CÓMO LABURO</Link>
-            <Link to="/#podcast" className="mask-text delay-2 nav-btn-podcast">EL DIRECTORIO</Link>
-            <Link to="/sistemas" className="mask-text delay-3 nav-btn-systems active">SISTEMAS</Link>
-          </>
-        ) : (
-          <>
-            <a href="#about" className="mask-text">01. MANIFIESTO</a>
-            <a href="#system" className="mask-text delay-1">02. CÓMO LABURO</a>
-            <a href="#podcast" className="mask-text delay-2 nav-btn-podcast">EL DIRECTORIO</a>
-            <Link to="/sistemas" className="mask-text delay-3 nav-btn-systems">SISTEMAS</Link>
-          </>
-        )}
-      </div>
-      <button className={`menu-toggle${isMenuOpen ? ' active' : ''}`} aria-label="Abrir menú" onClick={onMenuToggle}>
-        <span className="menu-bar"></span>
-        <span className="menu-bar"></span>
-      </button>
-    </nav>
+    <PillNav
+      logoText="Guillermo Ramírez"
+      logoHref="/"
+      items={items}
+      activeHref={isSistemas ? '/sistemas' : undefined}
+      ease="power2.easeOut"
+      baseColor="#000000"
+      pillColor="#ffffff"
+      pillTextColor="#000000"
+      hoveredPillTextColor="#000000"
+      initialLoadAnimation
+    />
   );
 }

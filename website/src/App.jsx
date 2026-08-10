@@ -1,9 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import ScrollProgress from './components/ScrollProgress';
-import MobileMenu from './components/MobileMenu';
 import Navbar from './components/Navbar';
-import useMobileMenu from './hooks/useMobileMenu';
 import Home from './pages/Home';
 import Sistemas from './pages/Sistemas';
 
@@ -29,14 +27,11 @@ function ScrollToTop() {
 }
 
 function AppContent() {
-  const { isOpen, toggleMenu, closeMenu } = useMobileMenu();
-
   return (
     <>
       <ScrollToTop />
       <ScrollProgress />
-      <MobileMenu isOpen={isOpen} onClose={closeMenu} />
-      <Navbar onMenuToggle={toggleMenu} isMenuOpen={isOpen} />
+      <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/sistemas" element={<Sistemas />} />
