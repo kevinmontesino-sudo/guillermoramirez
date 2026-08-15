@@ -5,7 +5,7 @@ import { useEffect } from 'react';
  * Observes all .reveal-mask and .reveal-image elements, adds .active when 10% visible.
  * Unobserves after activation (one-shot reveal, identical to original behavior).
  */
-export default function useRevealObserver() {
+export default function useRevealObserver(deps = []) {
   useEffect(() => {
     const revealElements = document.querySelectorAll('.reveal-mask, .reveal-image');
 
@@ -28,5 +28,6 @@ export default function useRevealObserver() {
     return () => {
       revealObserver.disconnect();
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }

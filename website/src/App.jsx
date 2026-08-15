@@ -4,6 +4,9 @@ import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Sistemas from './pages/Sistemas';
+import Recursos from './pages/Recursos';
+import RecursoDetalle from './pages/RecursoDetalle';
+import Admin from './pages/Admin';
 
 // ScrollToTop: ensures page starts at top on route change, and handles hash scrolling
 function ScrollToTop() {
@@ -35,6 +38,9 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/sistemas" element={<Sistemas />} />
+        <Route path="/recursos" element={<Recursos />} />
+        <Route path="/recursos/:id" element={<RecursoDetalle />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
     </>
   );

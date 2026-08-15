@@ -26,7 +26,7 @@ export default function Footer({ variant = 'home' }) {
     <footer className="footer bg-black">
       <div className="container">
         <div className="reveal-mask mb-md" style={{ marginBottom: '2.5rem' }}>
-          <p className="mask-text text-gray" style={{ fontSize: '1.25rem', maxWidth: '700px', lineHeight: 1.4, textTransform: 'uppercase', letterSpacing: '0.02em', color: '#888' }}>No me creas a mí. Mirá los videos, analizá los procesos y fijate si te sirve. La validación está en la práctica diaria.</p>
+          <p className="mask-text text-gray" style={{ fontSize: '1.25rem', maxWidth: '700px', lineHeight: 1.4, textTransform: 'uppercase', letterSpacing: '0.02em', color: '#888' }}>Compartimos lo que vamos aprendiendo en el día a día. Tomá lo que te sirva y adaptalo a lo tuyo.</p>
         </div>
         <div className="reveal-mask">
           <h2 className="footer-title mask-text" style={{ fontSize: 'clamp(2rem, 5.5vw, 6.5rem)', lineHeight: 1.1, textTransform: 'uppercase' }}>"ESPERAR EL MOMENTO PERFECTO ES LA EXCUSA MÁS FÁCIL PARA NO ARRANCAR."</h2>
