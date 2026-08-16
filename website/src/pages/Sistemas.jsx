@@ -17,11 +17,11 @@ export default function Sistemas() {
   }, []);
 
   return (
-    <>
+    <div className="sistemas-page">
       <ServiciosHero />
       <SolucionesGrid />
       <ContactForm />
       <Footer variant="sistemas" />
-    </>
+    </div>
   );
 }

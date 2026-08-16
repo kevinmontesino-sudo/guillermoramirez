@@ -16,26 +16,22 @@ export default function useTerminalTypewriter(terminalRef) {
     terminalBody.innerHTML = '';
 
     const steps = [
-      { type: 'command', text: 'npm run build:infrastructure' },
-      { type: 'instant', html: '<div class="terminal-line t-success">✓ Custom ERP Database clusters successfully synced. [12ms]</div>' },
+      { type: 'command', text: 'analizar tareas repetitivas' },
+      { type: 'instant', html: '<div class="terminal-line t-success">✓ Encontramos puntos donde un sistema puede ahorrar tiempo.</div>' },
       { type: 'pause', duration: 400 },
-      { type: 'command', text: 'cat manifests/optimization.json' },
+      { type: 'command', text: 'ver resumen' },
       {
         type: 'instant',
         html: `<div class="terminal-code">{
-  <span class="t-key">"empresa"</span>: <span class="t-val">"Escalar y Crecer"</span>,
-  <span class="t-key">"estado"</span>: <span class="t-val">"Procesos Automatizados"</span>,
-  <span class="t-key">"leads_ia"</span>: <span class="t-val">"100% Autónomos"</span>,
-  <span class="t-key">"orden"</span>: <span class="t-val">"Orden absoluto"</span>,
-  <span class="t-key">"infraestructura"</span>: <span class="t-val">"Código puro"</span>
+  <span class="t-key">"tarea_manual"</span>: <span class="t-val">"cargar datos a mano"</span>,
+  <span class="t-key">"se_puede_automatizar"</span>: <span class="t-val">"muy probable"</span>,
+  <span class="t-key">"tiempo_estimado"</span>: <span class="t-val">"a definir con vos"</span>,
+  <span class="t-key">"forma_de_hacerlo"</span>: <span class="t-val">"a medida, según tu caso"</span>
 }</div>`,
       },
       { type: 'pause', duration: 500 },
-      { type: 'command', text: 'systemctl status automated-leads' },
-      { type: 'instant', html: '<div class="terminal-line t-success">● active (running) - "Automatizá tus leads con IA. Cada minuto vale."</div>' },
-      { type: 'pause', duration: 400 },
-      { type: 'command', text: 'tuempresa-engine --optimize' },
-      { type: 'instant', html: '<div class="terminal-line t-success">✓ INFRASTRUCTURE UPGRADE: "Subí a otro nivel. Automatizá y ganá." [Success]</div>' },
+      { type: 'command', text: 'siguiente paso' },
+      { type: 'instant', html: '<div class="terminal-line t-success">● charlar 15 minutos para ver qué te conviene.</div>' },
       { type: 'pause', duration: 1500 },
     ];
 

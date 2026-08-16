@@ -11,6 +11,9 @@
     --color-gray: #888888;
 
     --font-main: 'Outfit', sans-serif;
+    /* Barlow Condensed: angosta, se usa solo en títulos.
+       El cuerpo del texto sigue en Outfit. */
+    --font-heading: 'Barlow Condensed', 'Outfit', sans-serif;
 
     /* Bouncy, fast transitions used in high-end dev */
     --ease-bouncy: cubic-bezier(0.16, 1, 0.3, 1);
@@ -472,10 +475,11 @@ a.mask-text {
 
 .headline h1,
 .subheadline h1 {
+    font-family: var(--font-heading);
     font-size: clamp(5rem, 13vw, 15rem);
-    font-weight: 900;
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0;
     text-transform: uppercase;
     color: var(--color-white);
 }
@@ -594,20 +598,20 @@ a.mask-text {
 .giant-number {
     font-family: var(--font-heading);
     font-size: clamp(8rem, 15vw, 18rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
     color: var(--color-gray);
     opacity: 0.15;
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
     display: block;
 }
 
 .section-title {
     font-family: var(--font-heading);
     font-size: clamp(3rem, 6vw, 6rem);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     /* Removed negative margin to prevent clipping in hidden overflow mask */
     position: relative;
     z-index: 2;
@@ -683,10 +687,11 @@ a.mask-text {
 }
 
 .card-info h3 {
+    font-family: var(--font-heading);
     font-size: clamp(2rem, 4vw, 4rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: 0.01em;
     margin-bottom: 2rem;
 }
 
@@ -767,10 +772,11 @@ a.mask-text {
 }
 
 .footer-title {
+    font-family: var(--font-heading);
     font-size: clamp(5rem, 12vw, 12rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
     color: var(--color-white);
 }
 
@@ -792,6 +798,37 @@ a.mask-text {
     color: var(--color-white);
     text-decoration: none;
     position: relative;
+}
+
+/* Firma del desarrollador — va al pie de todas las páginas */
+.footer-firma {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: #5a5a5a;
+}
+
+.footer-firma a {
+    color: #8a8a8a;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 1px;
+    transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.footer-firma a:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+    .footer-firma {
+        justify-content: flex-start;
+    }
 }
 
 /* ==========================================================================
@@ -1105,6 +1142,223 @@ a.mask-text {
     padding: 0 !important;
 }
 
+/* ---------- fondo de la página /sistemas ---------- */
+.sistemas-page {
+    position: relative;
+    background-color: var(--color-black);
+}
+
+.sistemas-page::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #030303;
+    background-image:
+        radial-gradient(circle at 12% 15%, rgba(0, 255, 136, 0.07), transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(0, 255, 136, 0.05), transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: auto, auto, 42px 42px, 42px 42px;
+}
+
+.sistemas-page .hero,
+.sistemas-page .bg-dark,
+.sistemas-page .bg-black {
+    background-color: transparent;
+}
+
+.sistemas-page > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- capas de fondo animado repartidas por la página ---------- */
+.sistemas-page .hero,
+.sistemas-page .soluciones-section,
+.sistemas-page .contacto-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.threads-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Cada capa se desvanece distinto y con distinta intensidad: repetir el
+   mismo fondo idéntico se vería plano, escalonarlo es lo que da profundidad. */
+.threads-bg--top {
+    opacity: 0.55;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+.threads-bg--mid {
+    opacity: 0.26;
+    transform: scaleX(-1);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+
+.threads-bg--bottom {
+    opacity: 0.4;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+}
+
+/* El contenido siempre por encima de las capas de fondo */
+.sistemas-page .hero-container,
+.sistemas-page .soluciones-section .container,
+.sistemas-page .contacto-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+.contacto-section {
+    background-color: transparent;
+}
+
+/* ---------- /sistemas: diagramación y escala tipográfica ---------- */
+.soluciones-section {
+    background-color: transparent;
+}
+
+.soluciones-head {
+    max-width: 720px;
+    margin-bottom: 6rem;
+}
+
+.soluciones-eyebrow {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    display: block;
+    margin-bottom: 1.5rem;
+}
+
+.sistemas-page .section-title {
+    text-transform: uppercase;
+    max-width: 100%;
+}
+
+.soluciones-intro {
+    margin-top: 1.5rem;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--color-gray);
+    max-width: 560px;
+}
+
+/* Etiqueta numerada de cada tarjeta: maquetada en el flujo,
+   en lugar del número absoluto que se cortaba contra el borde. */
+.card-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    margin-bottom: 1.25rem;
+}
+
+.card-eyebrow-num {
+    color: var(--color-accent);
+    font-weight: 500;
+}
+
+.card-eyebrow-sep {
+    width: 28px;
+    height: 1px;
+    background-color: rgba(var(--color-accent-rgb), 0.45);
+    flex-shrink: 0;
+}
+
+/* El contenido de las terminales arranca arriba: centrado dejaba
+   un hueco enorme en tarjetas altas. */
+.sistemas-page .card-tech-display .terminal-body {
+    justify-content: flex-start;
+    gap: 0.6rem;
+}
+
+.sistemas-page .card-img-wrap {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sistemas-page .card-tech-display {
+    background-color: rgba(6, 6, 6, 0.88);
+    border: none;
+}
+
+@media (min-width: 1025px) {
+    .sistemas-page .section-pad {
+        padding: 7vw 0;
+    }
+
+    /* Los títulos entraban apretados porque la columna de texto era
+       la mitad de ancha que la imagen. Se equilibra la grilla. */
+    .sistemas-page .system-card {
+        grid-template-columns: 1.1fr 1fr;
+        gap: 4.5vw;
+        align-items: center;
+    }
+
+    .sistemas-page .system-card.card-offset {
+        grid-template-columns: 1fr 1.1fr;
+    }
+
+    .sistemas-page .system-grid {
+        gap: 9rem;
+    }
+
+    .sistemas-page .card-info h3 {
+        font-size: clamp(1.8rem, 2.5vw, 2.9rem);
+        line-height: 1.02;
+        letter-spacing: 0.01em;
+        margin-bottom: 1.4rem;
+        text-transform: uppercase;
+    }
+
+    .sistemas-page .card-info p {
+        font-size: 1.05rem;
+        line-height: 1.65;
+        max-width: 46ch;
+    }
+
+    .sistemas-page .section-title {
+        font-size: clamp(2.5rem, 3.6vw, 3.9rem);
+    }
+
+    .sistemas-page .headline h1,
+    .sistemas-page .subheadline h1 {
+        font-size: clamp(3.5rem, 7vw, 7.5rem);
+    }
+
+    .sistemas-page .hero-desc {
+        font-size: 1.1rem;
+        line-height: 1.65;
+    }
+
+    .sistemas-page .footer-title {
+        font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+        max-width: 16ch;
+    }
+
+    .sistemas-page .metric-num {
+        font-size: 3rem;
+    }
+}
+
 .tech-grid-bg {
     position: absolute;
     top: 0;
@@ -1274,10 +1528,7 @@ a.mask-text {
     margin-right: 16px;
 }
 
-.browser-dots::before,
-.browser-dots::after,
-.browser-dots-third {
-    content: '';
+.browser-dots span {
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -1348,10 +1599,18 @@ a.mask-text {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0.8rem;
+}
+
+.speed-dial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 2px solid #00FF66;
     border-radius: 50%;
-    width: 95px;
-    height: 95px;
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
     background-color: rgba(0, 255, 102, 0.03);
     box-shadow: 0 0 20px rgba(0, 255, 102, 0.15), inset 0 0 15px rgba(0, 255, 102, 0.05);
     animation: speed-pulse 2s infinite alternate;
@@ -1369,17 +1628,21 @@ a.mask-text {
 }
 
 .speed-num {
-    font-size: 1.7rem;
-    font-weight: 800;
+    font-size: 0.9rem;
+    font-weight: 700;
     color: #00FF66;
     line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }
 
 .speed-label {
-    font-size: 0.55rem;
-    color: #666;
-    margin-top: 2px;
+    font-size: 0.62rem;
+    color: #777;
     text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
 }
 
 /* Server Racks visual mockup */
@@ -1486,10 +1749,11 @@ a.mask-text {
 }
 
 .metric-num {
+    font-family: var(--font-heading);
     font-size: clamp(3rem, 6vw, 5rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
 }
 
 .metric-label {
@@ -1575,6 +1839,38 @@ a.mask-text {
 
 .btn-submit:hover::before {
     width: 100%;
+}
+
+.btn-submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.btn-submit:disabled:hover {
+    color: var(--color-black);
+}
+
+.btn-submit:disabled:hover::before {
+    width: 0%;
+}
+
+.form-error {
+    color: #ff6b6b;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.contact-enviado h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-white);
+    margin-bottom: 0.8rem;
+}
+
+.contact-enviado p {
+    color: var(--color-gray);
+    line-height: 1.6;
+    margin-bottom: 2rem;
 }
 
 /* SERVICES RESPONSIVE OVERRIDES */
@@ -1762,9 +2058,9 @@ a.mask-text {
 .portfolio-headline {
     font-family: var(--font-heading);
     font-size: clamp(2rem, 3.8vw, 4.2rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
     text-transform: uppercase;
 }
 

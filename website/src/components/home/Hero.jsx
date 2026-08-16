@@ -33,7 +33,7 @@ export default function Hero() {
 
         <div className="hero-visual reveal-image delay-2">
           <div className="image-wrapper">
-            <img src="/assets/img_2420.jpg" alt="Guillermo" className="zoom-out-img" />
+            <img src="/assets/img_2420.webp" alt="Guillermo" className="zoom-out-img" />
           </div>
         </div>
 

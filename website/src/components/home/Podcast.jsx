@@ -13,7 +13,7 @@ export default function Podcast() {
           {/* Left Side: Large portrait format image */}
           <div className="podcast-portfolio-portrait reveal-image">
             <div className="photo-wrapper">
-              <img src="/assets/directorio_1.jpg" alt="Guillermo Ramírez - El Directorio" className="zoom-out-img" />
+              <img src="/assets/directorio_1.webp" alt="Guillermo Ramírez - El Directorio" className="zoom-out-img" loading="lazy" decoding="async" />
             </div>
             {/* Subtle clean micro equalizer */}
             <div className="audio-wave-overlay">
@@ -103,7 +103,7 @@ export default function Podcast() {
           {/* Right Side: Secondary Photo as dynamic landscape banner with custom caption */}
           <div className="podcast-portfolio-banner reveal-image">
             <div className="photo-wrapper">
-              <img src="/assets/directorio_2.jpg" alt="Estudio del Podcast El Directorio" className="zoom-out-img" />
+              <img src="/assets/directorio_2.webp" alt="Estudio del Podcast El Directorio" className="zoom-out-img" loading="lazy" decoding="async" />
             </div>
             <div className="banner-caption">
               <span>[REGISTRO FOTOGRÁFICO // ESTUDIO DE GRABACIÓN - BUENOS AIRES]</span>

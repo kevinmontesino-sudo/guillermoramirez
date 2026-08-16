@@ -1,168 +1,230 @@
+import ThreadsBg from '../ThreadsBg';
+
+const SOLUCIONES = [
+  {
+    num: '01',
+    etiqueta: 'Automatización',
+    titulo: 'Automatizar tareas repetitivas',
+    destacado: 'Se acabó cargar todo a mano.',
+    texto:
+      'Si alguien de tu equipo pasa el día copiando datos de un lado a otro, o actualizando lo mismo en varios sistemas, hay una buena probabilidad de que se pueda automatizar. Conectamos las herramientas que ya usás para que la información viaje sola, sin errores de tipeo.',
+    visual: (
+      <div className="card-tech-display">
+        <div className="terminal-header">
+          <span className="terminal-title">sincronizar-datos</span>
+        </div>
+        <div className="terminal-body monospace">
+          <p className="t-muted"># Cuando algo cambia en un lugar, se actualiza en el resto</p>
+          <p>
+            <span className="t-key">FUENTE:</span> tu planilla, tu tienda o tu sistema actual
+          </p>
+          <p>
+            <span className="t-key">ACCIÓN:</span> avisar a todos los sistemas conectados
+          </p>
+          <p className="t-success">➔ Datos actualizados, sin copiar y pegar</p>
+          <div className="flow-chart">
+            <div className="flow-node">Origen</div>
+            <div className="flow-arrow">→</div>
+            <div className="flow-node highlight">Sistema central</div>
+            <div className="flow-arrow">→</div>
+            <div className="flow-node">Destino</div>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    num: '02',
+    etiqueta: 'Web',
+    titulo: 'Páginas web que cargan rápido',
+    destacado: 'Tu cara visible, bien hecha.',
+    texto:
+      'Sitios programados a mano, no armados con plantillas. Eso normalmente significa que cargan rápido, se ven bien en el celular y aguantan mejor cuando entra mucha gente. Pensados para que el que entra entienda qué hacés y sepa cómo contactarte.',
+    visual: (
+      <div className="card-tech-display">
+        <div className="mock-browser">
+          <div className="browser-header">
+            <span className="browser-dots">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="browser-url">tunegocio.com</span>
+          </div>
+          <div className="browser-body">
+            <div className="wireframe-grid">
+              <div className="w-box header-mock" />
+              <div className="w-flex">
+                <div className="w-box sidebar-mock" />
+                <div className="w-box content-mock">
+                  <div className="mock-speedometer">
+                    <div className="speed-dial">
+                      <span className="speed-num">rápida</span>
+                    </div>
+                    <span className="speed-label">carga en el celular</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    num: '03',
+    etiqueta: 'Gestión',
+    titulo: 'Sistemas de gestión a medida',
+    destacado: 'Cuando el Excel ya no alcanza.',
+    texto:
+      'Para empresas que crecieron y necesitan ver todo en un solo lugar: stock, sucursales, ventas, equipo. Armamos el sistema de gestión que tu negocio necesita, con los permisos y las pantallas que cada persona del equipo tiene que ver, pensado para aguantar el uso de todos los días.',
+    visual: (
+      <div className="card-tech-display">
+        <div className="terminal-header">
+          <span className="terminal-title">estado-del-sistema</span>
+        </div>
+        <div className="terminal-body monospace">
+          <p>
+            <span className="t-key">STOCK, VENTAS, SUCURSALES:</span> conectados
+          </p>
+          <p>
+            ● <span className="t-success">EQUIPO:</span> cada uno ve solo lo que le corresponde
+          </p>
+          <p>
+            ● <span className="t-success">DATOS:</span> guardados y respaldados
+          </p>
+          <div className="visual-server-racks">
+            <div className="rack-unit active">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="rack-unit active">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="rack-unit active">
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    num: '04',
+    etiqueta: 'Facturación',
+    titulo: 'Facturación y cobros automáticos',
+    destacado: 'Menos papeleo, menos errores.',
+    texto:
+      'Conectamos tu sistema con ARCA (ex AFIP) y con Mercado Pago o Stripe. Cuando entra una venta, la factura se emite sola, le llega por mail al cliente y queda registrada. Vos dejás de facturar a mano y de cruzar los pagos del banco uno por uno.',
+    visual: (
+      <div className="card-tech-display">
+        <div className="terminal-header">
+          <span className="terminal-title">factura-automatica</span>
+        </div>
+        <div className="terminal-body monospace">
+          <p className="t-muted">// Cuando entra una venta</p>
+          <div className="json-code">
+            {`{
+  `}
+            <span className="t-key">"factura"</span>: <span className="t-val">"se emite sola"</span>,
+            {`
+  `}
+            <span className="t-key">"organismo"</span>: <span className="t-val">"ARCA (ex AFIP)"</span>,
+            {`
+  `}
+            <span className="t-key">"le_llega_al_cliente"</span>: <span className="t-val">"por mail"</span>,
+            {`
+  `}
+            <span className="t-key">"estado"</span>: <span className="t-success">"registrada"</span>
+            {`
+}`}
+          </div>
+          <p className="t-success">✓ Menos cruce manual de pagos y facturas.</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    num: '05',
+    etiqueta: 'Atención',
+    titulo: 'Atención al cliente con IA',
+    destacado: 'Alguien que contesta siempre, también a las 3 de la mañana.',
+    texto:
+      'No es el chatbot de "presioná 1, presioná 2" que hace renegar a todo el mundo. Es un asistente que entiende lo que le preguntan, habla con el tono de tu negocio, consulta el stock real, agenda reuniones y manda el link de pago. Trabaja por WhatsApp, Instagram o desde tu web.',
+    visual: (
+      <div className="card-tech-display">
+        <div className="terminal-header">
+          <span className="terminal-title">whatsapp</span>
+        </div>
+        <div className="terminal-body monospace">
+          <p className="t-muted">[Mensaje entrante]</p>
+          <p>
+            <span className="t-key">Cliente:</span> "hola, ¿tenés stock/turno/info para mí?"
+          </p>
+          <p className="t-muted">// El asistente consulta tu sistema en tiempo real</p>
+          <p className="t-success">➔ Encuentra la respuesta correcta, no una genérica</p>
+          <p>
+            <span className="t-success">Respuesta:</span> "¡Hola! Sí, te cuento cómo seguimos..."
+          </p>
+        </div>
+      </div>
+    ),
+  },
+];
+
 export default function SolucionesGrid() {
   return (
-    <section className="section-pad bg-dark">
+    <section className="section-pad soluciones-section">
+      <ThreadsBg variant="mid" />
+
       <div className="container">
-        <div className="reveal-mask mb-xl">
-          <span className="giant-number outline-num mask-text">03</span>
-          <h2 className="section-title text-white mask-text">NUESTRAS SOLUCIONES</h2>
-        </div>
+        <header className="soluciones-head">
+          <div className="reveal-mask">
+            <span className="soluciones-eyebrow mask-text">01 — Qué hacemos</span>
+          </div>
+          <div className="reveal-mask">
+            <h2 className="section-title text-white mask-text">Nuestras soluciones</h2>
+          </div>
+          <div className="reveal-mask delay-1">
+            <p className="soluciones-intro mask-text">
+              Cada negocio es distinto, así que no vendemos un paquete cerrado. Estas son las
+              cinco cosas que más nos piden.
+            </p>
+          </div>
+        </header>
 
         <div className="system-grid">
-          {/* Card 1: AUTOMATIZACIONES A MEDIDA */}
-          <div className="system-card">
-            <div className="card-img-wrap reveal-image">
-              <div className="card-tech-display">
-                <div className="terminal-header"><span className="terminal-title">pipeline.sh</span></div>
-                <div className="terminal-body monospace">
-                  <p className="t-muted"># Sincronización automática de inventario</p>
-                  <p><span className="t-key">WATCHING:</span> WooCommerce, Shopify, MercadoLibre</p>
-                  <p><span className="t-key">ACTION:</span> Sync stock &amp; price changes to ERP Database</p>
-                  <p className="t-success">➔ Stock updated on 1450 products [Success]</p>
-                  <p className="t-success">➔ Discord Notification Sent (3ms)</p>
-                  <div className="flow-chart">
-                    <div className="flow-node">Ventas</div>
-                    <div className="flow-arrow">→</div>
-                    <div className="flow-node highlight">ERP Central</div>
-                    <div className="flow-arrow">→</div>
-                    <div className="flow-node">Logística</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card-info">
-              <div className="reveal-mask">
-                <h3 className="mask-text">AUTOMATIZACIONES A MEDIDA</h3>
-              </div>
-              <div className="reveal-mask delay-1">
-                <p className="mask-text"><strong>El fin de la carga manual.</strong> Conectamos tu ERP, depósitos y pasarelas de venta en tiempo real. Si tus empleados pasan más de 5 minutos al día copiando y pegando datos entre planillas o sistemas, estás tirando plata a la basura. Creamos flujos de datos automáticos, blindados y listos para procesar miles de transacciones por segundo sin un solo error.</p>
-              </div>
-            </div>
-            <div className="card-number reveal-mask"><span className="mask-text">/1</span></div>
-          </div>
+          {SOLUCIONES.map((s, i) => (
+            <article
+              key={s.num}
+              className={`system-card${i % 2 === 1 ? ' card-offset' : ''}`}
+            >
+              <div className="card-img-wrap reveal-image">{s.visual}</div>
 
-          {/* Card 2: WEB DESIGN PREMIUM */}
-          <div className="system-card mt-xl card-offset">
-            <div className="card-img-wrap reveal-image">
-              <div className="card-tech-display">
-                <div className="mock-browser">
-                  <div className="browser-header">
-                    <span className="browser-dots"></span>
-                    <span className="browser-url">tuempresa.com/premium-engine</span>
-                  </div>
-                  <div className="browser-body">
-                    <div className="wireframe-grid">
-                      <div className="w-box header-mock"></div>
-                      <div className="w-flex">
-                        <div className="w-box sidebar-mock"></div>
-                        <div className="w-box content-mock">
-                          <div className="mock-speedometer">
-                            <div className="speed-num">100</div>
-                            <div className="speed-label">Lighthouse score</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+              <div className="card-info">
+                <div className="reveal-mask">
+                  <span className="card-eyebrow mask-text">
+                    <span className="card-eyebrow-num">{s.num}</span>
+                    <span className="card-eyebrow-sep" />
+                    {s.etiqueta}
+                  </span>
+                </div>
+                <div className="reveal-mask">
+                  <h3 className="mask-text">{s.titulo}</h3>
+                </div>
+                <div className="reveal-mask delay-1">
+                  <p className="mask-text">
+                    <strong>{s.destacado}</strong> {s.texto}
+                  </p>
                 </div>
               </div>
-            </div>
-            <div className="card-info">
-              <div className="reveal-mask">
-                <h3 className="mask-text">WEB DESIGN PREMIUM</h3>
-              </div>
-              <div className="reveal-mask delay-1">
-                <p className="mask-text"><strong>Tu trinchera de ventas.</strong> Sitios web programados a mano, optimizados hasta el último byte para cargar en milisegundos. Sin plantillas pesadas de WordPress ni cargadores lentos. Estética premium que grita autoridad en tu sector, estructurada milimétricamente para capturar la atención y convertir visitas frías en clientes de alto valor.</p>
-              </div>
-            </div>
-            <div className="card-number reveal-mask"><span className="mask-text">/2</span></div>
-          </div>
-
-          {/* Card 3: SISTEMAS COMPLEJOS Y ERP */}
-          <div className="system-card mt-xl">
-            <div className="card-img-wrap reveal-image">
-              <div className="card-tech-display">
-                <div className="terminal-header"><span className="terminal-title">cluster-status.log</span></div>
-                <div className="terminal-body monospace">
-                  <p><span className="t-key">CLUSTER_STATUS:</span> HEALTHY</p>
-                  <p><span className="t-key">LOAD_BALANCER:</span> NGINX v1.25 -&gt; active</p>
-                  <p>● <span className="t-success">NODE 01:</span> ONLINE (CPU 14%, RAM 32%)</p>
-                  <p>● <span className="t-success">NODE 02:</span> ONLINE (CPU 11%, RAM 29%)</p>
-                  <p>● <span className="t-success">POSTGRES_DB:</span> REPLICATED [0.15ms lag]</p>
-                  <div className="visual-server-racks">
-                    <div className="rack-unit active"><span></span><span></span><span></span></div>
-                    <div className="rack-unit active"><span></span><span></span><span></span></div>
-                    <div className="rack-unit active"><span></span><span></span><span></span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card-info">
-              <div className="reveal-mask">
-                <h3 className="mask-text">SISTEMAS COMPLEJOS Y ERP</h3>
-              </div>
-              <div className="reveal-mask delay-1">
-                <p className="mask-text"><strong>Infraestructura de hierro.</strong> Para empresas que ya juegan en ligas mayores. Programamos software de gestión distribuido, bases de datos optimizadas a nivel de bit y paneles de administración multi-inquilino. Construido en código puro para soportar picos masivos de operaciones diarias sin inmutarse ni ralentizarse jamás.</p>
-              </div>
-            </div>
-            <div className="card-number reveal-mask"><span className="mask-text">/3</span></div>
-          </div>
-
-          {/* Card 4: SISTEMAS DE FACTURACIÓN */}
-          <div className="system-card mt-xl card-offset">
-            <div className="card-img-wrap reveal-image">
-              <div className="card-tech-display">
-                <div className="terminal-header"><span className="terminal-title">billing_api.json</span></div>
-                <div className="terminal-body monospace">
-                  <p className="t-muted">// Response payload from AFIP/Stripe Hook</p>
-                  <div className="json-code">
-{`{
-  `}<span className="t-key">"factura"</span>: <span className="t-val">"FAC-A-0002891"</span>,{`
-  `}<span className="t-key">"cuit_emisor"</span>: <span className="t-val">"30712345678"</span>,{`
-  `}<span className="t-key">"monto"</span>: <span className="t-val">"$845,900.00"</span>,{`
-  `}<span className="t-key">"cae"</span>: <span className="t-val">"74218903456782"</span>,{`
-  `}<span className="t-key">"estado"</span>: <span className="t-success">"APPROVED_AND_SENT"</span>{`
-}`}
-                  </div>
-                  <p className="t-success">✓ Conciliación bancaria automática completada.</p>
-                </div>
-              </div>
-            </div>
-            <div className="card-info">
-              <div className="reveal-mask">
-                <h3 className="mask-text">SISTEMAS DE FACTURACIÓN</h3>
-              </div>
-              <div className="reveal-mask delay-1">
-                <p className="mask-text"><strong>Caja y cobros automáticos.</strong> Integraciones fiscales directas con entes de regulación (AFIP) y pasarelas de cobro líderes (Stripe, Mercado Pago). Desarrollamos motores que emiten facturas automáticamente tras una venta, las envían por mail al cliente y actualizan la conciliación bancaria al instante. Olvidate del papeleo y de los errores de tipeo manual.</p>
-              </div>
-            </div>
-            <div className="card-number reveal-mask"><span className="mask-text">/4</span></div>
-          </div>
-
-          {/* Card 5: ATENCIÓN AL CLIENTE MEDIANTE IA */}
-          <div className="system-card mt-xl">
-            <div className="card-img-wrap reveal-image">
-              <div className="card-tech-display">
-                <div className="terminal-header"><span className="terminal-title">agent_whatsapp_engine.log</span></div>
-                <div className="terminal-body monospace">
-                  <p className="t-muted">[Incoming Webhook WhatsApp API]</p>
-                  <p><span className="t-key">Client:</span> "Hola, tenés stock de camperas inflables talle L?"</p>
-                  <p><span className="t-key">IA-Intent:</span> CHECK_STOCK &amp; RECOMMEND</p>
-                  <p className="t-muted">// Querying Database: SELECT quantity FROM products WHERE ...</p>
-                  <p className="t-success">➔ Stock found: 14 units. Triggering autonomous close...</p>
-                  <p><span className="t-success">IA-Response:</span> "¡Hola! Sí, nos quedan las últimas 14 camperas en L. ¿Querés que te genere el link de pago y te las reserve ahora?"</p>
-                </div>
-              </div>
-            </div>
-            <div className="card-info">
-              <div className="reveal-mask">
-                <h3 className="mask-text">ATENCIÓN AL CLIENTE CON IA</h3>
-              </div>
-              <div className="reveal-mask delay-1">
-                <p className="mask-text"><strong>Vendedores autónomos 24/7.</strong> No son los chatbots rígidos de arbolito de opciones que frustran a la gente. Implementamos modelos avanzados de procesamiento de lenguaje natural entrenados con la base de conocimiento y el tono de tu negocio. Responden dudas técnicas, chequean stock real en tu base de datos, agendan reuniones y envían enlaces de pago automáticamente por WhatsApp, Instagram o web.</p>
-              </div>
-            </div>
-            <div className="card-number reveal-mask"><span className="mask-text">/5</span></div>
-          </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

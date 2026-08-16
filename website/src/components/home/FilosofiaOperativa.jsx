@@ -11,7 +11,7 @@ export default function FilosofiaOperativa() {
           {/* Card 1 */}
           <div className="system-card">
             <div className="card-img-wrap reveal-image">
-              <img src="/assets/auditoria.jpg" alt="El Motor: Vender Bien" className="zoom-out-img" />
+              <img src="/assets/auditoria.webp" alt="El Motor: Vender Bien" className="zoom-out-img" loading="lazy" decoding="async" />
             </div>
             <div className="card-info">
               <div className="reveal-mask">
@@ -27,7 +27,7 @@ export default function FilosofiaOperativa() {
           {/* Card 2 */}
           <div className="system-card mt-xl card-offset">
             <div className="card-img-wrap reveal-image">
-              <img src="/assets/img_2420.jpg" alt="El Error como Estrategia" className="zoom-out-img" />
+              <img src="/assets/img_2420.webp" alt="El Error como Estrategia" className="zoom-out-img" loading="lazy" decoding="async" />
             </div>
             <div className="card-info">
               <div className="reveal-mask">
@@ -43,7 +43,7 @@ export default function FilosofiaOperativa() {
           {/* Card 3 */}
           <div className="system-card mt-xl">
             <div className="card-img-wrap reveal-image">
-              <img src="/assets/guillermo.jpg" alt="Responsabilidad Operativa" className="zoom-out-img" style={{ objectPosition: 'top' }} />
+              <img src="/assets/guillermo.webp" alt="Responsabilidad Operativa" className="zoom-out-img" loading="lazy" decoding="async" style={{ objectPosition: 'top' }} />
             </div>
             <div className="card-info">
               <div className="reveal-mask">

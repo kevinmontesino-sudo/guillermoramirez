@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import useTerminalTypewriter from '../../hooks/useTerminalTypewriter';
+import ThreadsBg from '../ThreadsBg';
 
 export default function ServiciosHero() {
   const terminalRef = useRef(null);
@@ -7,6 +8,8 @@ export default function ServiciosHero() {
 
   return (
     <header className="hero">
+      <ThreadsBg variant="top" />
+
       <div className="hero-container">
         <div className="hero-text-block">
           <div className="hero-titles">
@@ -18,7 +21,7 @@ export default function ServiciosHero() {
             </div>
           </div>
           <div className="hero-desc reveal-mask delay-3">
-            <p className="mask-text">No hacemos páginas de plantilla ni arrastramos bloques genéricos. Desarrollamos la arquitectura digital y el orden absoluto que duplica la capacidad operativa de tu empresa sin contratar más personal. Automatización blindada, sistemas de facturación de hierro e IA que vende sola.</p>
+            <p className="mask-text">Hacemos programas a medida para que tu negocio funcione mejor sin sumar gente. Automatizamos las tareas repetitivas, conectamos los sistemas que ya usás y armamos herramientas que te ahorran horas todos los días.</p>
           </div>
         </div>
 
@@ -30,23 +33,22 @@ export default function ServiciosHero() {
               <span className="terminal-dot red"></span>
               <span className="terminal-dot yellow"></span>
               <span className="terminal-dot green"></span>
-              <span className="terminal-title">TuEmpresa // Core-Engine v4.0.1</span>
+              <span className="terminal-title">tu-negocio // diagnóstico</span>
             </div>
             <div className="terminal-body" id="hero-terminal-body" ref={terminalRef}>
-              <div className="terminal-line"><span className="t-prompt">$</span> npm run build:infrastructure</div>
-              <div className="terminal-line t-success">✓ Custom ERP Database clusters successfully synced. [12ms]</div>
-              <div className="terminal-line"><span className="t-prompt">$</span> cat manifests/optimization.json</div>
+              <div className="terminal-line"><span className="t-prompt">$</span> analizar tareas repetitivas</div>
+              <div className="terminal-line t-success">✓ Encontramos puntos donde un sistema puede ahorrar tiempo.</div>
+              <div className="terminal-line"><span className="t-prompt">$</span> ver resumen</div>
               <div className="terminal-code">
 {`{
-  `}<span className="t-key">"empresa"</span>: <span className="t-val">"Líder en Distribución"</span>,{`
-  `}<span className="t-key">"estado"</span>: <span className="t-val">"Escalando sin límites"</span>,{`
-  `}<span className="t-key">"procesos_manuales"</span>: <span className="t-val">"0%"</span>,{`
-  `}<span className="t-key">"orden"</span>: <span className="t-val">"100%"</span>,{`
-  `}<span className="t-key">"infraestructura"</span>: <span className="t-val">"Código puro"</span>{`
+  `}<span className="t-key">"tarea_manual"</span>: <span className="t-val">"cargar datos a mano"</span>,{`
+  `}<span className="t-key">"se_puede_automatizar"</span>: <span className="t-val">"muy probable"</span>,{`
+  `}<span className="t-key">"tiempo_estimado"</span>: <span className="t-val">"a definir con vos"</span>,{`
+  `}<span className="t-key">"forma_de_hacerlo"</span>: <span className="t-val">"a medida, según tu caso"</span>{`
 }`}
               </div>
-              <div className="terminal-line"><span className="t-prompt">$</span> systemctl status automated-growth</div>
-              <div className="terminal-line t-success">● active (running) - Optimizing cash flows and automation pipelines...</div>
+              <div className="terminal-line"><span className="t-prompt">$</span> siguiente paso</div>
+              <div className="terminal-line t-success">● charlar 15 minutos para ver qué te conviene.</div>
             </div>
           </div>
         </div>

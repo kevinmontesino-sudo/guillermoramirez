@@ -216,8 +216,103 @@
   color: #ff6b6b;
 }
 
+/* ---------- consultas recibidas ---------- */
+.admin-badge {
+  display: inline-block;
+  margin-left: 0.7rem;
+  background: var(--color-accent);
+  color: #000;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.2rem 0.7rem;
+  vertical-align: middle;
+}
+
+.consultas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.consultas-lista li {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+
+.consultas-lista li.is-atendida {
+  opacity: 0.5;
+}
+
+.consulta-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.consulta-head strong {
+  color: #fff;
+  font-size: 1rem;
+}
+
+.consulta-empresa {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.consulta-mail {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.consulta-mail:hover {
+  text-decoration: underline;
+}
+
+.consulta-fecha {
+  font-size: 0.78rem;
+  color: #666;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.consulta-mensaje {
+  color: #c5c5c5;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
+  white-space: pre-wrap;
+}
+
+.consulta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.consulta-actions .admin-btn {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.8rem;
+  text-decoration: none;
+  display: inline-block;
+}
+
 @media (max-width: 640px) {
   .admin-row {
     grid-template-columns: 1fr;
+  }
+
+  .consulta-head {
+    flex-direction: column;
+    gap: 0.4rem;
   }
 }

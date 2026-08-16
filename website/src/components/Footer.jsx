@@ -1,21 +1,37 @@
+function Firma() {
+  return (
+    <div className="footer-firma">
+      <span>
+        hecho por{' '}
+        <a
+          href="https://www.instagram.com/kevinmontesino_/"
+          target="_blank"
+          rel="noopener"
+        >
+          kevinmontesino
+        </a>
+      </span>
+    </div>
+  );
+}
+
 export default function Footer({ variant = 'home' }) {
   if (variant === 'sistemas') {
     return (
       <footer className="footer bg-black">
         <div className="container">
           <div className="reveal-mask">
-            <h2 className="footer-title mask-text">SUBÍ A OTRO NIVEL. AUTOMATIZÁ Y GANÁ.</h2>
+            <h2 className="footer-title mask-text">CONTANOS QUÉ NECESITÁS Y VEMOS SI TE PODEMOS AYUDAR.</h2>
           </div>
           <div className="footer-bottom mt-lg">
             <div className="reveal-mask">
-              <p className="mask-text text-gray">© 2026 TUEMPRESA.COM.</p>
+              <p className="mask-text text-gray">© 2026 GUILLERMO RAMÍREZ.</p>
             </div>
             <div className="social-links">
               <div className="reveal-mask"><a href="https://www.instagram.com/guillermoramiez95/" target="_blank" rel="noopener" className="mask-text hover-line">INSTAGRAM</a></div>
-              <div className="reveal-mask delay-1"><a href="#" className="mask-text hover-line">LINKEDIN</a></div>
-              <div className="reveal-mask delay-2"><a href="#" className="mask-text hover-line">CONTACTO</a></div>
             </div>
           </div>
+          <Firma />
         </div>
       </footer>
     );
@@ -37,10 +53,9 @@ export default function Footer({ variant = 'home' }) {
           </div>
           <div className="social-links">
             <div className="reveal-mask"><a href="https://www.instagram.com/guillermoramiez95/" target="_blank" rel="noopener" className="mask-text hover-line">INSTAGRAM</a></div>
-            <div className="reveal-mask delay-1"><a href="#" className="mask-text hover-line">LINKEDIN</a></div>
-            <div className="reveal-mask delay-2"><a href="#" className="mask-text hover-line">CONTACTO</a></div>
           </div>
         </div>
+        <Firma />
       </div>
     </footer>
   );
