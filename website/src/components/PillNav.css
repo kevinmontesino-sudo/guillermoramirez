@@ -9,6 +9,7 @@
   padding: 1.6rem 4vw;
   box-sizing: border-box;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 .pill-nav-container > * {
@@ -38,6 +39,13 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  /* Fuerza su propia capa de composición GPU: sin esto, un elemento fixed
+     con backdrop-filter puede "congelarse" visualmente durante el scroll
+     en Chrome/Safari cuando hay otras animaciones (como Threads) compitiendo
+     por la GPU. El clic seguía funcionando porque solo era un problema de
+     repintado, no de lógica. */
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .pill-logo {
