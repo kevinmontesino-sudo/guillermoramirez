@@ -14,10 +14,10 @@ export default function ServiciosHero() {
         <div className="hero-text-block">
           <div className="hero-titles">
             <div className="reveal-mask headline">
-              <h1 className="mask-text">SISTEMAS.</h1>
+              <h1 className="mask-text">SISTEMAS, DISEÑOS</h1>
             </div>
             <div className="reveal-mask subheadline">
-              <h1 className="mask-text delay-1">ESCALAR.</h1>
+              <h1 className="mask-text delay-1">Y AUTOMATIZACIONES</h1>
             </div>
           </div>
           <div className="hero-desc reveal-mask delay-3">

@@ -7,7 +7,7 @@ export default function Manifiesto() {
             <span className="giant-number mask-text">01</span>
           </div>
           <div className="reveal-mask">
-            <h2 className="section-title mask-text">MANIFIESTO.</h2>
+            <h2 className="section-title mask-text">MI MIRADA.</h2>
           </div>
         </div>
 

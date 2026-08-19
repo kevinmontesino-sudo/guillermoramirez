@@ -55,7 +55,7 @@ export default function ContactForm() {
   };
 
   return (
-    <section className="section-pad contacto-section">
+    <section id="contacto" className="section-pad contacto-section">
       <ThreadsBg variant="bottom" />
 
       <div className="container">

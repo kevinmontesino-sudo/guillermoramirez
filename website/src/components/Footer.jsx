@@ -4,7 +4,7 @@ function Firma() {
       <span>
         hecho por{' '}
         <a
-          href="https://www.instagram.com/kevinmontesino_/"
+          href="https://www.instagram.com/montesinokevin_/"
           target="_blank"
           rel="noopener"
         >

@@ -9,11 +9,12 @@ export default function Navbar() {
   const anchor = (hash) => (isHome ? hash : `/${hash}`);
 
   const items = [
-    { label: 'Manifiesto', href: anchor('#about') },
+    { label: 'Mi mirada', href: anchor('#about') },
     { label: 'Cómo laburo', href: anchor('#system') },
     { label: 'El Directorio', href: anchor('#podcast') },
     { label: 'Recursos', href: '/recursos' },
     { label: 'Sistemas', href: '/sistemas' },
+    { label: 'Contactame', href: '/sistemas#contacto' },
   ];
 
   return (

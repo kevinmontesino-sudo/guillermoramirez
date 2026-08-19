@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, supabaseReady } from '../lib/supabase';
 import Consultas from '../components/admin/Consultas';
+import Suscriptores from '../components/admin/Suscriptores';
+import Descargables from '../components/admin/Descargables';
 import './Admin.css';
 
 const CAMPOS_VACIOS = {
@@ -238,6 +240,10 @@ export default function Admin() {
       </div>
 
       <Consultas />
+
+      <Suscriptores />
+
+      <Descargables />
 
       <form className="admin-box admin-form" onSubmit={handleSubmit}>
         <h2>{editandoId ? 'Editar recurso' : 'Nuevo recurso'}</h2>

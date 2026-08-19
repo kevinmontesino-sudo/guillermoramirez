@@ -1339,9 +1339,11 @@ a.mask-text {
         font-size: clamp(2.5rem, 3.6vw, 3.9rem);
     }
 
+    /* Título largo ("Y AUTOMATIZACIONES" = 18 caracteres): se dimensiona
+       para que entre en la columna de texto sin desbordar. */
     .sistemas-page .headline h1,
     .sistemas-page .subheadline h1 {
-        font-size: clamp(3.5rem, 7vw, 7.5rem);
+        font-size: clamp(2.6rem, 5.2vw, 5.6rem);
     }
 
     .sistemas-page .hero-desc {
@@ -1957,6 +1959,11 @@ a.mask-text {
     .tech-theme .hero-desc {
         margin-top: 1.5rem;
         max-width: 100%;
+    }
+    /* Mismo motivo que en escritorio: el título de /sistemas es largo. */
+    .sistemas-page .headline h1,
+    .sistemas-page .subheadline h1 {
+        font-size: clamp(2.1rem, 8.2vw, 4.5rem);
     }
 }
 

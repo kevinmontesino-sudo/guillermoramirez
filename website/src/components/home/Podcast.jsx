@@ -77,7 +77,7 @@ export default function Podcast() {
                   <span className="pillar-num">02</span>
                   <h4 className="pillar-title">LA ANATOMÍA DE LOS ALTIBAJOS</h4>
                 </div>
-                <p className="pillar-body">La cruda reality de manejar la incertidumbre y la frustración operativa sin perder el rumbo. El manejo emocional y la resiliencia detrás de una PyME en crecimiento.</p>
+                <p className="pillar-body">La cruda realidad de manejar la incertidumbre y la frustración operativa sin perder el rumbo. El manejo emocional y la resiliencia detrás de una PyME en crecimiento.</p>
               </div>
 
               {/* Pillar 3 */}

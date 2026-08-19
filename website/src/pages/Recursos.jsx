@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import useRevealObserver from '../hooks/useRevealObserver';
 import { useRecursos } from '../hooks/useRecursos';
 import PromptCard from '../components/recursos/PromptCard';
+import RegaloGuia from '../components/recursos/RegaloGuia';
 import Footer from '../components/Footer';
 import './Recursos.css';
 
@@ -93,6 +94,8 @@ export default function Recursos() {
             </div>
           </div>
         </section>
+
+        <RegaloGuia />
 
         <section className="recursos-body">
           <div className="container">

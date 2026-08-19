@@ -76,6 +76,172 @@
   border-color: #6fffbb;
 }
 
+/* ---------- regalo descargable ---------- */
+.regalo {
+  padding-bottom: 12vh;
+}
+
+.regalo-caja {
+  border: 1px solid rgba(var(--color-accent-rgb), 0.28);
+  border-radius: 18px;
+  background: rgba(6, 12, 9, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: clamp(1.8rem, 4vw, 3.2rem);
+  max-width: 780px;
+}
+
+.regalo-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 1.2rem;
+}
+
+.regalo-titulo {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: var(--color-white);
+  margin-bottom: 1.2rem;
+}
+
+.regalo-texto {
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 300;
+  line-height: 1.6;
+  color: #b0b0b0;
+  margin-bottom: 2.2rem;
+  max-width: 60ch;
+}
+
+.regalo-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #e6e6e6;
+  margin-bottom: 0.8rem;
+}
+
+.regalo-fila {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.regalo-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  padding: 0.85rem 1.4rem;
+  color: var(--color-white);
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.regalo-input::placeholder {
+  color: #6a6a6a;
+}
+
+.regalo-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
+}
+
+.regalo-btn {
+  flex: 0 0 auto;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: #000;
+  border-radius: 9999px;
+  padding: 0.85rem 2.1rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s var(--ease-bouncy), transform 0.25s var(--ease-bouncy);
+}
+
+.regalo-btn:hover:not(:disabled) {
+  background: #6fffbb;
+  border-color: #6fffbb;
+  transform: translateY(-2px);
+}
+
+.regalo-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.regalo-error {
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+  color: #ff8080;
+}
+
+.regalo-chico {
+  margin-top: 1rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #7c7c7c;
+  max-width: 52ch;
+}
+
+.regalo-listo {
+  padding: 0.4rem 0 0.2rem;
+}
+
+.regalo-gracias {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--color-accent);
+  margin-bottom: 0.7rem;
+}
+
+.regalo-relink {
+  font-size: 0.88rem;
+  color: #9a9a9a;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 1px;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.regalo-relink:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.regalo-credito {
+  margin-top: 2.4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #6f6f6f;
+  max-width: 62ch;
+}
+
+.regalo-credito a {
+  color: #9a9a9a;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.regalo-credito a:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
 /* ---------- cuerpo ---------- */
 .recursos-body {
   padding-bottom: 16vh;
