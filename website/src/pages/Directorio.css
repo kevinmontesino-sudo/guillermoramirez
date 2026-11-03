@@ -111,6 +111,29 @@ body.directorio-theme .footer {
   overflow: hidden;
 }
 
+/* Patrón de líneas a 32,5° (patron-lineas-32grados.svg: blanco al 10%, separación 20 px a esta escala).
+   Va como gradiente para que no se vean las uniones entre baldosas del SVG.
+   Fuerte en la portada y más tenue, pero presente, en el resto de la página. */
+.directorio-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    147.5deg,
+    rgba(255, 255, 255, 0.07) 0 1px,
+    transparent 1px 20px
+  );
+  mask-image: linear-gradient(to bottom, #000 0, #000 70vh, rgba(0, 0, 0, 0.5) 140vh, rgba(0, 0, 0, 0.5) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 70vh, rgba(0, 0, 0, 0.5) 140vh, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.directorio-page > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* ==========================================================================
    PANTALLAS — cada sección ocupa un viewport y se compone sobre la misma grilla
    ========================================================================== */
@@ -121,6 +144,17 @@ body.directorio-theme .footer {
   display: flex;
   align-items: center;
   padding: var(--nav-space) 0 4.5rem;
+}
+
+/* Ejes y cierre van juntos: sin alto forzado, para que no quede un vacío entre ambos */
+.dir-screen--pillars {
+  min-height: 0;
+  padding: clamp(6rem, 14vh, 9rem) 0 clamp(4rem, 9vh, 6rem);
+}
+
+.dir-screen--closing {
+  min-height: 0;
+  padding: clamp(4rem, 9vh, 6rem) 0 clamp(7rem, 16vh, 10rem);
 }
 
 .dir-grid {
@@ -147,10 +181,15 @@ body.directorio-theme .footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dir-in {
+  .dir-in,
+  .dir-zocalo {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .directorio-page figure img {
+    transform: none !important;
   }
 }
 
@@ -212,7 +251,7 @@ body.directorio-theme .footer {
   margin: 0;
 }
 
-.dir-hero-photo img,
+.dir-hero-photo > img,
 .dir-about-photo > img {
   display: block;
   width: 100%;
@@ -234,7 +273,7 @@ body.directorio-theme .footer {
 }
 
 @media (hover: hover) {
-  .dir-hero-photo:hover img,
+  .dir-hero-photo:hover > img,
   .dir-about-photo:hover > img {
     filter: grayscale(0%) contrast(1.05) brightness(1);
     transform: scale(1.025);
@@ -242,7 +281,7 @@ body.directorio-theme .footer {
 }
 
 @media (hover: none) {
-  .dir-hero-photo.is-lit img,
+  .dir-hero-photo.is-lit > img,
   .dir-about-photo.is-lit > img {
     filter: grayscale(0%) contrast(1.05) brightness(1);
     transform: scale(1.025);
@@ -314,18 +353,6 @@ body.directorio-theme .footer {
    el mismo alto: su borde superior coincide con el logo y el inferior con
    los botones.
    ========================================================================== */
-.dir-screen--hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: url('/assets/directorio/patron-lineas-32grados.svg');
-  background-size: 540px 540px;
-  opacity: 0.6;
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
-}
-
 .dir-screen--hero .dir-grid {
   align-items: stretch;
 }
@@ -342,8 +369,13 @@ body.directorio-theme .footer {
 .dir-logo {
   display: block;
   width: 240px;
-  height: auto;
   margin-bottom: clamp(0.5rem, 2.5vh, 1.5rem);
+}
+
+.dir-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .dir-lead {
@@ -352,6 +384,7 @@ body.directorio-theme .footer {
   color: var(--text-muted);
   max-width: 48ch;
   margin: 0;
+  text-wrap: pretty;
 }
 
 .dir-hero-photo {
@@ -359,9 +392,10 @@ body.directorio-theme .footer {
 }
 
 /* Absoluta para que la foto tome el alto de la columna de texto y no lo imponga */
-.dir-hero-photo img {
+.dir-hero-photo > img {
   position: absolute;
   inset: 0;
+  object-position: 78% center;
 }
 
 .dir-scroll-cue {
@@ -408,6 +442,7 @@ body.directorio-theme .footer {
   line-height: 1.22;
   letter-spacing: -0.02em;
   margin: 0 0 2.5rem;
+  text-wrap: pretty;
 }
 
 .dir-statement-muted {
@@ -443,24 +478,40 @@ body.directorio-theme .footer {
   color: var(--brand-white);
 }
 
-/* Zócalo de invitado: placa lime con isotipo + caja carbón 92% con esquina cortada */
+/* Zócalo de invitado (marca): placa lime cuadrada con el isotipo tinta
+   + caja carbón al 92% con la esquina cortada. Ambas piezas comparten alto. */
 .dir-zocalo {
+  --z: 68px;
   position: absolute;
-  left: 12%;
-  bottom: 16%;
+  left: 7%;
+  bottom: 18%;
+  z-index: 1;
   display: flex;
-  align-items: stretch;
+  height: var(--z);
+  opacity: 0;
+  transform: translateX(-16px);
+  transition:
+    opacity var(--duration-entrance) var(--ease-entrance) 700ms,
+    transform var(--duration-entrance) var(--ease-entrance) 700ms;
+}
+
+.dir-screen.is-visible .dir-zocalo {
+  opacity: 1;
+  transform: none;
 }
 
 .dir-zocalo-placa {
-  display: grid;
-  place-items: center;
-  width: 64px;
+  flex: 0 0 var(--z);
+  width: var(--z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: var(--brand-lime);
 }
 
 .dir-zocalo-placa img {
-  height: 36px;
+  display: block;
+  height: calc(var(--z) * 0.56);
   width: auto;
 }
 
@@ -468,24 +519,26 @@ body.directorio-theme .footer {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.8rem 2.2rem 0.8rem 1.1rem;
+  gap: 0.45rem;
+  padding: 0 2.25rem 0 1.1rem;
   background-color: rgba(14, 15, 18, 0.92);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-h)), calc(100% - var(--cut)) 100%, 0 100%);
 }
 
 .dir-zocalo-box strong {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .dir-zocalo-box span {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--text-muted);
@@ -509,13 +562,15 @@ body.directorio-theme .footer {
   gap: clamp(2rem, 6vh, 3.5rem) var(--gutter);
   list-style: none;
   margin: 0;
-  padding: 0.35rem 0 0;
+  padding: 0;
 }
 
 .dir-pillar-num {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: var(--track-label);
   font-weight: 700;
   color: var(--text-faint);
   margin-bottom: 1rem;
@@ -573,9 +628,11 @@ body.directorio-theme .footer {
    RESPONSIVE — debajo de 900 px las pantallas se apilan y dejan de forzar alto
    ========================================================================== */
 @media (max-width: 900px) {
-  .dir-screen {
+  .dir-screen,
+  .dir-screen--pillars,
+  .dir-screen--closing {
     min-height: 0;
-    padding: 6.5rem 0 3rem;
+    padding: 4rem 0;
   }
 
   .dir-scroll-cue {
@@ -586,17 +643,97 @@ body.directorio-theme .footer {
     grid-column: 1 / -1;
   }
 
-  .dir-hero-photo {
-    position: relative;
-    margin-top: 3rem;
-    aspect-ratio: 4 / 5;
-    max-width: 420px;
+  /* Fotos a sangre: de borde a borde del teléfono */
+  .dir-hero-photo,
+  .dir-about-photo {
+    margin-inline: calc(50% - 50vw);
   }
 
+  .dir-hero-photo > img,
+  .dir-about-photo > img {
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  }
+
+  /* 01 — Portada como tapa: la foto arriba, bajo el nav, y el texto se monta sobre su fundido */
+  .dir-screen--hero {
+    padding-top: 0;
+  }
+
+  .dir-hero-photo {
+    order: -1;
+    position: relative;
+    height: 68svh;
+    min-height: 420px;
+  }
+
+  .dir-hero-photo > img {
+    object-position: 74% 30%;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 55%, transparent 100%);
+  }
+
+  .dir-hero-copy {
+    margin-top: -7.5rem;
+    z-index: 1;
+    gap: 1.25rem;
+  }
+
+  /* Solo texto: mínimo de marca 180 px */
+  .dir-logo {
+    width: 190px;
+    margin-bottom: 0.25rem;
+  }
+
+  .dir-title {
+    font-size: clamp(2.3rem, 10.5vw, 3rem);
+  }
+
+  .dir-lead {
+    font-size: 1rem;
+  }
+
+  /* Zócalo en el tercio inferior, como en video: sobre el cuerpo, nunca sobre la cara,
+     y justo por encima del texto que se monta sobre la foto */
+  .dir-zocalo {
+    --z: 50px;
+    left: 5vw;
+    top: auto;
+    bottom: calc(7.5rem + 1.5rem);
+  }
+
+  .dir-zocalo-box {
+    padding-right: 1.6rem;
+  }
+
+  .dir-zocalo-box strong {
+    font-size: 1rem;
+  }
+
+  /* Botones en fila, al tamaño de su texto */
+  .dir-platforms {
+    gap: 0.5rem;
+  }
+
+  .dir-btn {
+    padding: 0.85rem 1.15rem 0.85rem 1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* 02 — Qué es: foto a sangre y el texto entra sobre su fundido */
   .dir-about-photo {
     height: auto;
     aspect-ratio: 4 / 3;
-    margin-bottom: 3rem;
+  }
+
+  .dir-about-copy {
+    margin-top: -3rem;
+    z-index: 1;
+  }
+
+  .dir-statement {
+    font-size: 1.45rem;
   }
 
   .dir-pillars-head {
@@ -605,19 +742,34 @@ body.directorio-theme .footer {
 
   .dir-pillars {
     grid-template-columns: 1fr;
+    gap: 2.25rem;
   }
 
+  /* Ejes como fila: número a la izquierda, texto a la derecha */
+  .dir-pillar {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .dir-pillar-num {
+    grid-row: span 2;
+    margin: 0.3rem 0 0;
+  }
+
+  /* 04 — Cierre: el doble corte encabeza en vez de desaparecer */
   .dir-corte--closing {
-    display: none;
+    order: -1;
+    justify-self: start;
+    width: 88px;
+    margin-bottom: 2rem;
+  }
+
+  .dir-screen--closing {
+    padding-bottom: 6rem;
   }
 }
 
 @media (max-width: 480px) {
-  .dir-btn {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
   .dir-fact {
     grid-template-columns: 6rem minmax(0, 1fr);
   }

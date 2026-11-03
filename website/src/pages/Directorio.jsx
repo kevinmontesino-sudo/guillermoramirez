@@ -155,13 +155,21 @@ export default function Directorio() {
         <section className="dir-screen dir-screen--hero">
           <div className="dir-grid">
             <div className="dir-hero-copy">
-              <img
-                src={`${ASSETS}/eldirectorio-logo-horizontal-color.svg`}
-                alt="El Directorio Podcast"
-                className="dir-logo dir-in"
-                width="953"
-                height="332"
-              />
+              {/* En el celu el zócalo ya trae el isotipo justo arriba: va el logo solo texto */}
+              <picture className="dir-logo dir-in">
+                <source
+                  media="(max-width: 900px)"
+                  srcSet={`${ASSETS}/eldirectorio-logo-solo-texto-color.svg`}
+                  width="663"
+                  height="211"
+                />
+                <img
+                  src={`${ASSETS}/eldirectorio-logo-horizontal-color.svg`}
+                  alt="El Directorio Podcast"
+                  width="953"
+                  height="332"
+                />
+              </picture>
 
               <h1 className="dir-title dir-in">
                 El detrás de escena del ecosistema emprendedor.{' '}

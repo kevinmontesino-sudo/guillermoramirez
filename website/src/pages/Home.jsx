@@ -4,7 +4,6 @@ import Hero from '../components/home/Hero';
 import Ticker from '../components/home/Ticker';
 import Manifiesto from '../components/home/Manifiesto';
 import FilosofiaOperativa from '../components/home/FilosofiaOperativa';
-import Podcast from '../components/home/Podcast';
 import Footer from '../components/Footer';
 
 export default function Home() {
@@ -22,7 +21,6 @@ export default function Home() {
       <Ticker />
       <Manifiesto />
       <FilosofiaOperativa />
-      <Podcast />
       <Footer variant="home" />
     </>
   );
