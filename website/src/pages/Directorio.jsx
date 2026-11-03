@@ -132,10 +132,12 @@ export default function Directorio() {
     return () => observer.disconnect();
   }, []);
 
-  /* En táctiles no hay hover: la foto se enciende mientras ocupa el centro de la pantalla */
+  /* En táctiles no hay hover: fotos y tarjetas se encienden mientras ocupan el centro de la pantalla */
   useEffect(() => {
     if (!window.matchMedia('(hover: none)').matches) return undefined;
-    const photos = pageRef.current.querySelectorAll('.dir-hero-photo, .dir-about-photo');
+    const photos = pageRef.current.querySelectorAll(
+      '.dir-hero-photo, .dir-about-photo, .dir-pillar'
+    );
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -258,6 +260,17 @@ export default function Directorio() {
             <ol className="dir-pillars">
               {PILLARS.map((pillar) => (
                 <li key={pillar.num} className="dir-pillar dir-in">
+                  <svg
+                    className="dir-pillar-corte"
+                    viewBox="0 0 534.27 380.1"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <g stroke="currentColor" strokeWidth="28" strokeLinecap="round" fill="none">
+                      <line x1="14" y1="336" x2="520.27" y2="14" pathLength="1" />
+                      <line x1="74.75" y1="366.1" x2="520.27" y2="82.74" pathLength="1" />
+                    </g>
+                  </svg>
                   <span className="dir-pillar-num">{pillar.num}</span>
                   <h3 className="dir-pillar-title">{pillar.title}</h3>
                   <p className="dir-pillar-text">{pillar.body}</p>
