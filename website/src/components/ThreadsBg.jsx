@@ -28,14 +28,14 @@ function useThreadsSettings() {
  * variant: 'top' | 'mid' | 'bottom' — cambia el desvanecido y la intensidad
  * para que cada sección se vea distinta y dé sensación de profundidad.
  */
-export default function ThreadsBg({ variant = 'top' }) {
+export default function ThreadsBg({ variant = 'top', color = [0, 1, 0.53] }) {
   const settings = useThreadsSettings();
   if (!settings) return null;
 
   return (
     <div className={`threads-bg threads-bg--${variant}`} aria-hidden="true">
       <Suspense fallback={null}>
-        <Threads color={[0, 1, 0.53]} {...settings} />
+        <Threads color={color} {...settings} />
       </Suspense>
     </div>
   );

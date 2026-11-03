@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Sistemas from './pages/Sistemas';
 import Recursos from './pages/Recursos';
 import RecursoDetalle from './pages/RecursoDetalle';
+import Directorio from './pages/Directorio';
 import Admin from './pages/Admin';
 
 // ScrollToTop: ensures page starts at top on route change, and handles hash scrolling
@@ -37,6 +38,8 @@ function AppContent() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/directorio" element={<Directorio />} />
+        <Route path="/el-directorio" element={<Directorio />} />
         <Route path="/sistemas" element={<Sistemas />} />
         <Route path="/recursos" element={<Recursos />} />
         <Route path="/recursos/:id" element={<RecursoDetalle />} />

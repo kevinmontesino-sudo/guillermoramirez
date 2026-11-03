@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Podcast() {
   return (
     <section id="podcast" className="section-pad bg-black">
@@ -5,7 +7,7 @@ export default function Podcast() {
         {/* Top Section Header */}
         <div className="podcast-header reveal-mask mb-xl">
           <span className="giant-number outline-num mask-text">03</span>
-          <h2 className="section-title text-white mask-text">EL DIRECTORIO. <span className="coming-soon-badge-inline">EL PODCAST</span></h2>
+          <h2 className="section-title text-white mask-text">EL DIRECTORIO.</h2>
         </div>
 
         {/* Part 1: Split Portfolio Showcase (Portrait Photo + Concept) */}
@@ -48,6 +50,34 @@ export default function Podcast() {
               <p className="portfolio-desc mask-text text-gray" style={{ fontSize: '1.15rem', fontWeight: 300, lineHeight: 1.7, color: 'var(--color-gray)' }}>
                 A este podcast invitamos a emprendedores para hablar de lo que realmente importa: los desafíos, los altibajos y las decisiones difíciles. Sin filtros ni historias de éxito romantizadas. Vas a escuchar cómo se gestionan las crisis, cómo se sostiene un negocio en los momentos complicados y qué separa a los que planifican de los que se animan a ejecutar.
               </p>
+            </div>
+
+            <div className="reveal-mask delay-3" style={{ marginTop: '2.2rem' }}>
+              <Link
+                to="/directorio"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.85rem 1.6rem',
+                  backgroundColor: '#CAFC00',
+                  color: '#0E0F12',
+                  fontFamily: "'Space Mono', 'Fira Code', monospace",
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  textDecoration: 'none',
+                  borderRadius: '9999px',
+                }}
+              >
+                <img
+                  src="/assets/directorio/eldirectorio-isotipo-tinta.svg"
+                  alt=""
+                  style={{ height: '18px', width: 'auto' }}
+                />
+                <span>VER SECCIÓN EL DIRECTORIO →</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -100,13 +130,10 @@ export default function Podcast() {
             </div>
           </div>
 
-          {/* Right Side: Secondary Photo as dynamic landscape banner with custom caption */}
+          {/* Right Side: Secondary Photo as dynamic landscape banner */}
           <div className="podcast-portfolio-banner reveal-image">
             <div className="photo-wrapper">
               <img src="/assets/directorio_2.webp" alt="Estudio del Podcast El Directorio" className="zoom-out-img" loading="lazy" decoding="async" />
-            </div>
-            <div className="banner-caption">
-              <span>[REGISTRO FOTOGRÁFICO // ESTUDIO DE GRABACIÓN - BUENOS AIRES]</span>
             </div>
           </div>
 

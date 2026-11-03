@@ -1,0 +1,624 @@
+/* ==========================================================================
+   EL DIRECTORIO — Dirección "Corte Preciso" (marca v3.0)
+   Fuente: branding el directorio/Entregable/01_Identidad_Visual/06_Manual_de_Marca
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/SpaceGrotesk-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/SpaceGrotesk-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/SpaceMono-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/SpaceMono-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/Inter-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/Inter-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/directorio/fonts/Inter-SemiBold.ttf') format('truetype');
+}
+
+
+/* ---- Tokens oficiales (tokens.css v3.0) ---- */
+.directorio-page,
+body.directorio-theme {
+  --brand-lime: #CAFC00;
+  --brand-carbon: #0E0F12;
+  --brand-white: #FFFFFF;
+  --surface-1: #16181E;
+  --surface-2: #1A1C23;
+  --surface-3: #22252E;
+  --line: #2C303B;
+  --line-strong: #3D4353;
+  --brand-lime-press: #A8D400;
+  --text-muted: #9CA3AF;
+  --text-faint: #7D8593;
+
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --track-title: -0.035em;
+  --track-label: 0.16em;
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-entrance: 600ms;
+
+  /* Grilla compartida por todas las pantallas */
+  --content: min(1220px, 90vw);
+  --gutter: 24px;
+  --nav-space: 7.5rem;
+
+  /* Corte a 32,5°: alto = ancho × tan(32,5°) ≈ 0,637 */
+  --cut: 14px;
+  --cut-h: 9px;
+}
+
+body.directorio-theme {
+  --color-accent: #CAFC00;
+  --color-accent-rgb: 202, 252, 0;
+  background-color: var(--brand-carbon);
+  color: var(--brand-white);
+}
+
+body.directorio-theme .scroll-progress {
+  background: var(--brand-lime);
+}
+
+body.directorio-theme .footer {
+  background-color: var(--brand-carbon);
+}
+
+.directorio-page {
+  position: relative;
+  background-color: var(--brand-carbon);
+  color: var(--brand-white);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   PANTALLAS — cada sección ocupa un viewport y se compone sobre la misma grilla
+   ========================================================================== */
+.dir-screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: var(--nav-space) 0 4.5rem;
+}
+
+.dir-grid {
+  width: var(--content);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: center;
+}
+
+/* Entrada por pantalla: arranca rápido y frena largo, sin rebotes */
+.dir-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--duration-entrance) var(--ease-entrance),
+    transform var(--duration-entrance) var(--ease-entrance);
+}
+
+.dir-screen.is-visible .dir-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   PIEZAS COMUNES
+   ========================================================================== */
+.dir-label {
+  display: flex;
+  gap: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0 0 1.75rem;
+}
+
+.dir-label-index {
+  color: var(--text-muted);
+}
+
+.dir-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, min(4.4vw, 7.6vh), 4.4rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: var(--track-title);
+  color: var(--brand-white);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.dir-accent {
+  color: var(--brand-lime);
+}
+
+.dir-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, min(3.6vw, 6.4vh), 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.dir-corte {
+  display: block;
+  pointer-events: none;
+}
+
+/* Fotos: bordes difuminados hacia el carbón (fundido rectangular, sin elipses).
+   Apagadas en reposo; se encienden con el mouse o, en pantallas táctiles,
+   cuando llegan al centro de la pantalla al hacer scroll (.is-lit). */
+.dir-hero-photo,
+.dir-about-photo {
+  position: relative;
+  margin: 0;
+}
+
+.dir-hero-photo img,
+.dir-about-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.05) brightness(0.62);
+  transform: scale(1);
+  transition:
+    filter 900ms var(--ease-entrance),
+    transform 1200ms var(--ease-entrance);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+}
+
+@media (hover: hover) {
+  .dir-hero-photo:hover img,
+  .dir-about-photo:hover > img {
+    filter: grayscale(0%) contrast(1.05) brightness(1);
+    transform: scale(1.025);
+  }
+}
+
+@media (hover: none) {
+  .dir-hero-photo.is-lit img,
+  .dir-about-photo.is-lit > img {
+    filter: grayscale(0%) contrast(1.05) brightness(1);
+    transform: scale(1.025);
+  }
+}
+
+/* Íconos oficiales (trazo 1,75, currentColor) aplicados como máscara */
+.dir-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+}
+.dir-icon--youtube { --icon: url('/assets/directorio/icono-youtube.svg'); }
+.dir-icon--links { --icon: url('/assets/directorio/icono-links.svg'); }
+
+/* Botones con la esquina cortada del zócalo */
+.dir-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dir-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.5rem 0.95rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-h)), calc(100% - var(--cut)) 100%, 0 100%);
+  transition: background-color 300ms var(--ease-entrance);
+}
+
+.dir-btn--lime {
+  background-color: var(--brand-lime);
+  color: var(--brand-carbon);
+}
+
+.dir-btn--lime:hover,
+.dir-btn--lime:focus-visible {
+  background-color: var(--brand-lime-press);
+}
+
+.dir-btn--ghost {
+  background-color: var(--surface-2);
+  color: var(--brand-white);
+}
+
+.dir-btn--ghost:hover,
+.dir-btn--ghost:focus-visible {
+  background-color: var(--surface-3);
+}
+
+.dir-btn:focus-visible {
+  outline: 2px solid var(--brand-white);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   01 — PORTADA
+   Logo, título, bajada y botones a la izquierda; la foto ocupa exactamente
+   el mismo alto: su borde superior coincide con el logo y el inferior con
+   los botones.
+   ========================================================================== */
+.dir-screen--hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url('/assets/directorio/patron-lineas-32grados.svg');
+  background-size: 540px 540px;
+  opacity: 0.6;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+.dir-screen--hero .dir-grid {
+  align-items: stretch;
+}
+
+.dir-hero-copy {
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.25rem, 3.2vh, 2rem);
+}
+
+/* 240 px: mínimo de marca para el logotipo horizontal */
+.dir-logo {
+  display: block;
+  width: 240px;
+  height: auto;
+  margin-bottom: clamp(0.5rem, 2.5vh, 1.5rem);
+}
+
+.dir-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 48ch;
+  margin: 0;
+}
+
+.dir-hero-photo {
+  grid-column: 8 / 13;
+}
+
+/* Absoluta para que la foto tome el alto de la columna de texto y no lo imponga */
+.dir-hero-photo img {
+  position: absolute;
+  inset: 0;
+}
+
+.dir-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.75rem;
+  transform: translateX(-50%);
+  width: var(--content);
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.dir-scroll-cue span:first-child {
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   02 — QUÉ ES (espejo de la portada: foto a la izquierda)
+   ========================================================================== */
+.dir-about-photo {
+  grid-column: 1 / 7;
+  height: min(68vh, 620px);
+}
+
+.dir-about-photo > img {
+  object-position: center 30%;
+}
+
+.dir-about-copy {
+  grid-column: 8 / 13;
+}
+
+.dir-statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, min(2.1vw, 3.8vh), 2rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  margin: 0 0 2.5rem;
+}
+
+.dir-statement-muted {
+  color: var(--text-muted);
+}
+
+.dir-facts {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+}
+
+.dir-fact {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.dir-fact dt {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.dir-fact dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--brand-white);
+}
+
+/* Zócalo de invitado: placa lime con isotipo + caja carbón 92% con esquina cortada */
+.dir-zocalo {
+  position: absolute;
+  left: 12%;
+  bottom: 16%;
+  display: flex;
+  align-items: stretch;
+}
+
+.dir-zocalo-placa {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  background-color: var(--brand-lime);
+}
+
+.dir-zocalo-placa img {
+  height: 36px;
+  width: auto;
+}
+
+.dir-zocalo-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.8rem 2.2rem 0.8rem 1.1rem;
+  background-color: rgba(14, 15, 18, 0.92);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-h)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+.dir-zocalo-box strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.dir-zocalo-box span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   03 — EJES
+   ========================================================================== */
+.dir-screen--pillars .dir-grid {
+  align-items: start;
+}
+
+.dir-pillars-head {
+  grid-column: 1 / 5;
+}
+
+.dir-pillars {
+  grid-column: 6 / 13;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 6vh, 3.5rem) var(--gutter);
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0 0;
+}
+
+.dir-pillar-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-faint);
+  margin-bottom: 1rem;
+  transition: color 300ms var(--ease-entrance);
+}
+
+.dir-pillar:hover .dir-pillar-num {
+  color: var(--brand-lime);
+}
+
+.dir-pillar-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.dir-pillar-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 40ch;
+  margin: 0;
+}
+
+/* ==========================================================================
+   04 — CIERRE
+   ========================================================================== */
+.dir-closing-copy {
+  grid-column: 1 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5rem;
+}
+
+.dir-closing-copy .dir-label {
+  margin-bottom: -0.75rem;
+}
+
+.dir-title--closing {
+  font-size: clamp(2.6rem, min(6vw, 10vh), 6rem);
+}
+
+.dir-corte--closing {
+  grid-column: 9 / 13;
+  justify-self: end;
+  width: min(100%, 300px);
+  color: var(--brand-lime);
+}
+
+/* ==========================================================================
+   RESPONSIVE — debajo de 900 px las pantallas se apilan y dejan de forzar alto
+   ========================================================================== */
+@media (max-width: 900px) {
+  .dir-screen {
+    min-height: 0;
+    padding: 6.5rem 0 3rem;
+  }
+
+  .dir-scroll-cue {
+    display: none;
+  }
+
+  .dir-grid > * {
+    grid-column: 1 / -1;
+  }
+
+  .dir-hero-photo {
+    position: relative;
+    margin-top: 3rem;
+    aspect-ratio: 4 / 5;
+    max-width: 420px;
+  }
+
+  .dir-about-photo {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 3rem;
+  }
+
+  .dir-pillars-head {
+    margin-bottom: 2.5rem;
+  }
+
+  .dir-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .dir-corte--closing {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .dir-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .dir-fact {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
