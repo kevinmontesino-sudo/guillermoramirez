@@ -8,6 +8,8 @@ import Recursos from './pages/Recursos';
 import RecursoDetalle from './pages/RecursoDetalle';
 import Directorio from './pages/Directorio';
 import Admin from './pages/Admin';
+import Privacidad from './pages/Privacidad';
+import AvisoCookies from './components/AvisoCookies';
 
 // ScrollToTop: ensures page starts at top on route change, and handles hash scrolling
 function ScrollToTop() {
@@ -44,7 +46,9 @@ function AppContent() {
         <Route path="/recursos" element={<Recursos />} />
         <Route path="/recursos/:id" element={<RecursoDetalle />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/privacidad" element={<Privacidad />} />
       </Routes>
+      <AvisoCookies />
     </>
   );
 }

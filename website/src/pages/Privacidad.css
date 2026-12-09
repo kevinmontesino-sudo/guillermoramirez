@@ -1,0 +1,72 @@
+.priv {
+  min-height: 100svh;
+  padding: clamp(120px, 16vh, 180px) clamp(20px, 5vw, 64px) clamp(56px, 10vh, 120px);
+  background: #000;
+  color: #f7f4f1;
+  font-family: var(--font-main, 'Outfit', sans-serif);
+}
+
+.priv-ancho {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.priv-volver {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: #888;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.priv-volver:hover {
+  color: #f7f4f1;
+}
+
+.priv h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.priv-fecha {
+  margin: 0 0 2.5rem;
+  color: #888;
+  font-size: 0.95rem;
+}
+
+.priv h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.priv p,
+.priv li {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #d7d3ce;
+}
+
+.priv p {
+  margin: 0 0 1rem;
+}
+
+.priv ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.priv li {
+  margin-bottom: 0.6rem;
+}
+
+.priv strong {
+  color: #f7f4f1;
+}
+
+.priv a {
+  color: #f7f4f1;
+  text-underline-offset: 3px;
+}

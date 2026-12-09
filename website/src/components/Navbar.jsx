@@ -15,7 +15,7 @@ export default function Navbar() {
     { label: 'Cómo laburo', href: anchor('#system') },
     { label: 'El Directorio', href: '/directorio' },
     { label: 'Recursos', href: '/recursos' },
-    { label: 'Sistemas', href: '/sistemas' },
+    { label: 'Sistematizá', href: '/sistemas' },
     { label: 'Contactame', href: '/sistemas#contacto' },
   ];
 

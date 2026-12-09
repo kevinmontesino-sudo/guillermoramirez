@@ -1,26 +1,46 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import useRevealObserver from '../hooks/useRevealObserver';
-import ServiciosHero from '../components/sistemas/ServiciosHero';
-import SolucionesGrid from '../components/sistemas/SolucionesGrid';
+import HeroOrden from '../components/sistemas/HeroOrden';
+import {
+  Situaciones,
+  Frentes,
+  Recursos,
+  Comienzo,
+  Detras,
+  Preguntas,
+} from '../components/sistemas/Secciones';
 import ContactForm from '../components/sistemas/ContactForm';
 import Footer from '../components/Footer';
+import './Sistemas.css';
 
 export default function Sistemas() {
   useRevealObserver();
 
-  // Apply tech-theme body classes (matching servicios.html's body classes)
-  useEffect(() => {
-    document.body.classList.add('bg-black', 'text-white', 'tech-theme');
+  // antes del primer pintado, para que no asome el amarillo del resto del sitio
+  useLayoutEffect(() => {
+    const tituloAnterior = document.title;
+    document.title = 'Sistematizá tu empresa | Guillermo Ramírez';
+    document.body.classList.add('sx-tema', 'text-white');
+    document.documentElement.classList.add('sx-snap');
     return () => {
-      document.body.classList.remove('bg-black', 'text-white', 'tech-theme');
+      document.title = tituloAnterior;
+      document.body.classList.remove('sx-tema', 'text-white');
+      document.documentElement.classList.remove('sx-snap');
     };
   }, []);
 
   return (
-    <div className="sistemas-page">
-      <ServiciosHero />
-      <SolucionesGrid />
-      <ContactForm />
+    <div className="sx">
+      <HeroOrden />
+      <main>
+        <Situaciones />
+        <Frentes />
+        <Recursos />
+        <Comienzo />
+        <Detras />
+        <Preguntas />
+        <ContactForm />
+      </main>
       <Footer variant="sistemas" />
     </div>
   );
