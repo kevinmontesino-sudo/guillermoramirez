@@ -45,7 +45,15 @@ export default function Admin() {
 
   useEffect(() => {
     document.body.classList.add('bg-black', 'text-white', 'tech-theme');
-    return () => document.body.classList.remove('bg-black', 'text-white', 'tech-theme');
+    // el panel no debe aparecer en buscadores
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => {
+      document.body.classList.remove('bg-black', 'text-white', 'tech-theme');
+      meta.remove();
+    };
   }, []);
 
   useEffect(() => {
