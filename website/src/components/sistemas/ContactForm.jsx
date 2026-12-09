@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase, supabaseReady } from '../../lib/supabase';
-import ThreadsBg from '../ThreadsBg';
+import { insertarConOrigen, rastrearLead } from '../../lib/medicion';
 
 const VACIO = { nombre: '', empresa: '', email: '', mensaje: '' };
 
@@ -36,7 +37,7 @@ export default function ContactForm() {
       return;
     }
 
-    const { error: dbError } = await supabase.from('consultas').insert({
+    const { error: dbError } = await insertarConOrigen(supabase, 'consultas', {
       nombre: form.nombre.trim(),
       empresa: form.empresa.trim() || null,
       email: form.email.trim(),
@@ -50,99 +51,66 @@ export default function ContactForm() {
       return;
     }
 
+    rastrearLead('consulta_sistemas');
     setEnviado(true);
     setForm(VACIO);
   };
 
   return (
-    <section id="contacto" className="section-pad contacto-section">
-      <ThreadsBg variant="bottom" />
-
-      <div className="container">
-        <div className="reveal-mask">
-          <span className="soluciones-eyebrow mask-text">02 — Hablemos</span>
+    <section id="contacto" className="sx-seccion sx-pantalla sx-contacto">
+      <div className="sx-ancho sx-dos">
+        <div>
+          <span className="sx-etiqueta">Primera reunión</span>
+          <h2 className="sx-titulo">Sistematizá tu empresa</h2>
+          <p>
+            Contanos cómo trabaja hoy tu empresa. La primera reunión es con Guillermo
+            Ramírez y la primera charla no tiene costo.
+          </p>
         </div>
-        <div className="reveal-mask">
-          <h2 className="section-title text-white mask-text">Contanos qué necesitás</h2>
-        </div>
 
-        <div className="contact-layout mt-lg">
-          <div className="contact-info-block reveal-mask">
-            <p className="mask-text text-gray text-large">
-              Contanos qué parte de tu día se te va en tareas repetitivas. Miramos cómo
-              trabajás hoy y te decimos qué se puede automatizar y qué no vale la pena
-              tocar. Esa primera charla no te cuesta nada.
+        {enviado ? (
+          <div className="sx-form" role="status">
+            <h3>Recibimos tu mensaje</h3>
+            <p>
+              Te vamos a escribir al mail que dejaste. Si es algo urgente, mandanos un
+              mensaje por Instagram y lo vemos más rápido.
             </p>
-            <div className="tech-metric mt-md">
-              <span className="metric-num text-white">↓</span>
-              <span className="metric-label text-gray">
-                En la mayoría de los negocios donde implementamos algo, baja el tiempo en tareas manuales
-              </span>
-            </div>
+            <button type="button" className="sx-btn" onClick={() => setEnviado(false)}>
+              Enviar otra consulta
+            </button>
           </div>
+        ) : (
+          <form className="sx-form" onSubmit={handleSubmit} noValidate>
+            <label htmlFor="name">Tu nombre</label>
+            <input id="name" type="text" autoComplete="name" value={form.nombre} onChange={set('nombre')} />
 
-          {enviado ? (
-            <div className="contact-form reveal-mask delay-1 contact-enviado">
-              <h3>Recibimos tu mensaje</h3>
-              <p>
-                Te vamos a escribir al mail que dejaste. Si es algo urgente, mandanos un
-                mensaje por Instagram y lo vemos más rápido.
-              </p>
-              <button type="button" className="btn-submit" onClick={() => setEnviado(false)}>
-                <span>ENVIAR OTRA CONSULTA</span>
-              </button>
-            </div>
-          ) : (
-            <form className="contact-form reveal-mask delay-1" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">TU NOMBRE</label>
-                <input
-                  type="text"
-                  id="name"
-                  value={form.nombre}
-                  onChange={set('nombre')}
-                  placeholder="Ej. Carlos Gómez"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="company">TU NEGOCIO (OPCIONAL)</label>
-                <input
-                  type="text"
-                  id="company"
-                  value={form.empresa}
-                  onChange={set('empresa')}
-                  placeholder="Ej. Distribuidora Gómez"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="email">TU MAIL</label>
-                <input
-                  type="email"
-                  id="email"
-                  value={form.email}
-                  onChange={set('email')}
-                  placeholder="Ej. carlos@minegocio.com"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="msg">¿QUÉ NECESITÁS RESOLVER?</label>
-                <textarea
-                  id="msg"
-                  rows="3"
-                  value={form.mensaje}
-                  onChange={set('mensaje')}
-                  placeholder="Ej. Cargo el stock a mano en tres lugares distintos y siempre se desfasa."
-                />
-              </div>
+            <label htmlFor="company">Tu negocio (opcional)</label>
+            <input id="company" type="text" autoComplete="organization" value={form.empresa} onChange={set('empresa')} />
 
-              {error && <p className="form-error">{error}</p>}
+            <label htmlFor="email">Tu mail</label>
+            <input id="email" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={set('email')} />
 
-              <button type="submit" className="btn-submit" disabled={enviando}>
-                <span>{enviando ? 'ENVIANDO…' : 'ENVIAR CONSULTA'}</span>
-              </button>
-            </form>
-          )}
-        </div>
+            <label htmlFor="msg">¿Qué querés ordenar en tu empresa?</label>
+            <textarea
+              id="msg"
+              rows="3"
+              value={form.mensaje}
+              onChange={set('mensaje')}
+              placeholder="Ej. El stock de las sucursales no coincide con el sistema."
+            />
+
+            {error && <p className="sx-error" role="alert">{error}</p>}
+
+            <p className="sx-consentimiento">
+              Al enviar, aceptás que usemos tus datos para responderte. Más información en
+              la <Link to="/privacidad">política de privacidad</Link>.
+            </p>
+
+            <button type="submit" className="sx-btn" disabled={enviando}>
+              {enviando ? 'Enviando…' : 'Solicitar reunión'}
+            </button>
+          </form>
+        )}
       </div>
     </section>
   );

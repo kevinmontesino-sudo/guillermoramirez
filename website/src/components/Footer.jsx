@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { hayMedicion, retirarConsentimiento } from '../lib/medicion';
+
 function Firma() {
   return (
     <div className="footer-firma">
@@ -21,7 +24,7 @@ export default function Footer({ variant = 'home' }) {
       <footer className="footer bg-black">
         <div className="container">
           <div className="reveal-mask">
-            <h2 className="footer-title mask-text">CONTANOS QUÉ NECESITÁS Y VEMOS SI TE PODEMOS AYUDAR.</h2>
+            <h2 className="footer-title mask-text">SISTEMATIZÁ TU EMPRESA.</h2>
           </div>
           <div className="footer-bottom mt-lg">
             <div className="reveal-mask">
@@ -29,6 +32,12 @@ export default function Footer({ variant = 'home' }) {
             </div>
             <div className="social-links">
               <div className="reveal-mask"><a href="https://www.instagram.com/guillermoramiez95/" target="_blank" rel="noopener" className="mask-text hover-line">INSTAGRAM</a></div>
+              <div className="reveal-mask"><Link to="/privacidad" className="mask-text hover-line">PRIVACIDAD</Link></div>
+              {hayMedicion && (
+                <div className="reveal-mask">
+                  <button type="button" className="mask-text hover-line" onClick={retirarConsentimiento} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer' }}>COOKIES</button>
+                </div>
+              )}
             </div>
           </div>
           <Firma />
@@ -53,6 +62,12 @@ export default function Footer({ variant = 'home' }) {
           </div>
           <div className="social-links">
             <div className="reveal-mask"><a href="https://www.instagram.com/guillermoramiez95/" target="_blank" rel="noopener" className="mask-text hover-line">INSTAGRAM</a></div>
+              <div className="reveal-mask"><Link to="/privacidad" className="mask-text hover-line">PRIVACIDAD</Link></div>
+              {hayMedicion && (
+                <div className="reveal-mask">
+                  <button type="button" className="mask-text hover-line" onClick={retirarConsentimiento} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer' }}>COOKIES</button>
+                </div>
+              )}
           </div>
         </div>
         <Firma />

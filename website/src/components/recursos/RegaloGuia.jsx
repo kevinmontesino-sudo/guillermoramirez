@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase, supabaseReady } from '../../lib/supabase';
+import { insertarConOrigen, rastrearLead } from '../../lib/medicion';
 import { useRegalo } from '../../hooks/useRegalo';
 
 /* El crédito se guarda como texto plano desde el panel; si trae una URL
@@ -56,9 +58,11 @@ export default function RegaloGuia() {
        falla o no está configurado, la persona igual se lleva la guía. */
     if (supabaseReady) {
       try {
-        await supabase
-          .from('suscriptores')
-          .insert({ email: limpio, recurso: regalo.slug });
+        const { error: dbError } = await insertarConOrigen(supabase, 'suscriptores', {
+          email: limpio,
+          recurso: regalo.slug,
+        });
+        if (!dbError) rastrearLead(regalo.slug);
       } catch {
         /* sin ruido: no es problema de quien descarga */
       }
@@ -125,7 +129,8 @@ export default function RegaloGuia() {
               {error && <p className="regalo-error">{error}</p>}
               <p className="regalo-chico">
                 Es un regalo, no una lista de spam. Te escribimos solo si sacamos algo
-                que valga la pena.
+                que valga la pena. Al descargar aceptás nuestra{' '}
+                <Link to="/privacidad">política de privacidad</Link>.
               </p>
             </form>
           )}

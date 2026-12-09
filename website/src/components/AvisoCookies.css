@@ -1,0 +1,75 @@
+/* Aviso de cookies: abajo, discreto, con "Rechazar" y "Aceptar" iguales
+   de visibles (no se empuja a aceptar). Colores fijos para que se lea igual
+   en la home y en /sistemas. */
+.cookies {
+  position: fixed;
+  left: clamp(12px, 2vw, 24px);
+  right: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2vw, 24px);
+  z-index: 9000;
+  max-width: 760px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: #15151e;
+  color: #f7f4f1;
+  border: 1px solid rgba(247, 244, 241, 0.18);
+  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.cookies p {
+  margin: 0;
+  flex: 1;
+}
+
+.cookies a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cookies-acciones {
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.cookies button {
+  min-height: 44px;
+  padding: 0 1.4rem;
+  font: 600 0.95rem var(--font-main, 'Outfit', sans-serif);
+  cursor: pointer;
+  background: transparent;
+  color: #f7f4f1;
+  border: 1px solid #f7f4f1;
+  border-radius: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.cookies button:hover,
+.cookies button:focus-visible {
+  background: #f7f4f1;
+  color: #15151e;
+}
+
+.cookies button:focus-visible {
+  outline: 2px solid #f7f4f1;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .cookies {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.9rem;
+    font-size: 0.9rem;
+  }
+  .cookies-acciones button {
+    flex: 1;
+  }
+}

@@ -194,6 +194,13 @@
   display: none;
 }
 
+/* Pantallas medianas: píldoras más angostas para que entre todo el menú */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .pill-nav {
+    --pill-pad-x: 13px;
+  }
+}
+
 @media (max-width: 900px) {
   .desktop-only {
     display: none;
