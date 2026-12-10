@@ -1,30 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { PASOS } from '../../data/sistemas';
-import BotonContacto from './BotonContacto';
 
-const TOTAL = 61;
-// Cuadros con el fondo recortado, para que la palabra quede detrás de los objetos
-const cuadro = (i) => `/assets/sistemas/orden-recorte/${String(i).padStart(3, '0')}.webp`;
+const TOTAL = 121;
+// Cuadros con fondo transparente. AVIF en dos tamaños; WebP solo si el
+// navegador no lee AVIF.
+const cuadro = (carpeta, i, tipo = 'avif') =>
+  `/assets/sistemas/intro/${carpeta}/${String(i).padStart(3, '0')}.${tipo}`;
 
-// Cinco paradas (promesa + 4 pasos), una por scroll.
-// [avance, cuadro]: las conexiones aparecen recién en "Conectar".
-const RECORRIDO = [
-  [0, 0], [0.25, 9], [0.5, 32], [0.75, 52], [1, 60],
-];
+// Cinco paradas (promesa + 4 pasos)
+// Cuadro de cada parada: las conexiones aparecen recién en "Conectar".
+const PARADAS = [0, 18, 64, 104, 120];
+// La animación persigue la parada con un resorte sin rebote: tiene su propio
+// ritmo y, si se sigue deslizando, cambia de destino sin frenar en seco
+const FUERZA = 4.2; // más alto = más rápido
+const MAX_CUADROS_POR_SEGUNDO = 42;
+// Distancia de scroll entre paradas, en alturas de pantalla
+const TRAMO = 70;
 // A partir de qué avance se muestra cada panel: a mitad de camino entre paradas
 const CORTES = [0, 0.125, 0.375, 0.625, 0.875];
 
 // Una palabra gigante por momento (promesa + 4 pasos)
 const PALABRAS = ['Sistematizá', ...PASOS.map((p) => p.nombre)];
-
-// La palabra va detrás de los objetos. Donde la cruzan, el lienzo dibuja solo
-// el contorno de cada letra encima: el objeto se ve entero y la palabra se
-// sigue leyendo (efecto de presentación de Fórmula 1).
-// Dos pasadas: sombra oscura y línea blanca, para que se lea también sobre claro.
-const TRAZOS = [
-  { color: 'rgba(0, 0, 0, 0.45)', grosor: 4.6 },
-  { color: '#fff', grosor: 2 },
-];
 
 function Palabras({ visible }) {
   return (
@@ -46,41 +42,6 @@ function Palabras({ visible }) {
   );
 }
 
-// Letras que se ven en este momento, en las coordenadas del lienzo
-function letrasVisibles(visual, origen) {
-  const letras = [];
-  visual.querySelectorAll('.sx-gigante.is-on, .sx-gigante.is-ida').forEach((palabra) => {
-    const cuerpo = parseFloat(palabra.style.fontSize);
-    if (!cuerpo) return;
-    const estira = parseFloat(getComputedStyle(palabra).getPropertyValue('--estira')) || 1;
-    for (const span of palabra.children) {
-      const opacidad = parseFloat(getComputedStyle(span).opacity);
-      if (opacidad < 0.02) continue;
-      const r = span.getBoundingClientRect();
-      letras.push({
-        texto: span.textContent.toLocaleUpperCase('es'),
-        x: r.left - origen.left,
-        y: r.top - origen.top,
-        cuerpo,
-        estira,
-        opacidad,
-      });
-    }
-  });
-  return letras;
-}
-
-function cuadroEn(p) {
-  for (let i = 1; i < RECORRIDO.length; i++) {
-    const [p1, f1] = RECORRIDO[i];
-    if (p <= p1) {
-      const [p0, f0] = RECORRIDO[i - 1];
-      return f0 + ((p - p0) / (p1 - p0)) * (f1 - f0);
-    }
-  }
-  return TOTAL - 1;
-}
-
 export default function HeroOrden() {
   const seccionRef = useRef(null);
   const canvasRef = useRef(null);
@@ -92,11 +53,12 @@ export default function HeroOrden() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const visual = visualRef.current;
     const ctx = canvas.getContext('2d');
     const imagenes = [];
     let actual = quieto ? TOTAL - 1 : 0;
     let objetivo = actual;
+    let velocidad = 0;
+    let antes = 0;
     let huella = '';
     let raf = 0;
 
@@ -109,11 +71,8 @@ export default function HeroOrden() {
       if (!lista(i)) return;
 
       const origen = canvas.getBoundingClientRect();
-      const letras = letrasVisibles(visual, origen);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const nueva = `${i}|${origen.width}x${origen.height}|${document.fonts?.status}|${letras
-        .map((l) => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.opacidad.toFixed(2)}`)
-        .join(';')}`;
+      const nueva = `${i}|${origen.width}x${origen.height}`;
       if (nueva === huella) return;
       huella = nueva;
 
@@ -124,8 +83,7 @@ export default function HeroOrden() {
         canvas.height = alto;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
+      ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, origen.width, origen.height);
 
       // Dónde van los objetos dentro de la escena (se define en el CSS)
@@ -141,30 +99,27 @@ export default function HeroOrden() {
         lado
       );
 
-      // Contorno de la palabra, solo donde hay un objeto
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.miterLimit = 3;
-      TRAZOS.forEach(({ color, grosor }) => {
-        ctx.strokeStyle = color;
-        letras.forEach((l) => {
-          ctx.setTransform(dpr, 0, 0, dpr * l.estira, l.x * dpr, l.y * dpr);
-          ctx.font = `900 expanded ${l.cuerpo}px Archivo, "Arial Black", sans-serif`;
-          const m = ctx.measureText(l.texto);
-          const sube = m.fontBoundingBoxAscent;
-          const baja = m.fontBoundingBoxDescent;
-          ctx.globalAlpha = l.opacidad;
-          // compensa el estirado para que la línea no engorde en horizontal
-          ctx.lineWidth = grosor / Math.sqrt(l.estira);
-          // 0.14em es el espacio para la tilde que tiene cada letra
-          ctx.strokeText(l.texto, 0, l.cuerpo * 0.14 + (l.cuerpo - sube - baja) / 2 + sube);
-        });
-      });
     };
 
-    const animar = () => {
-      actual += (objetivo - actual) * 0.18;
-      if (Math.abs(objetivo - actual) < 0.05) actual = objetivo;
+    // Se calcula con el tiempo real: se ve igual a 60 o a 120 Hz
+    const animar = (ahora) => {
+      const dt = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0);
+      antes = ahora;
+      velocidad += (FUERZA * FUERZA * (objetivo - actual) - 2 * FUERZA * velocidad) * dt;
+      velocidad = Math.max(-MAX_CUADROS_POR_SEGUNDO, Math.min(MAX_CUADROS_POR_SEGUNDO, velocidad));
+      actual += velocidad * dt;
+      if (Math.abs(objetivo - actual) < 0.4 && Math.abs(velocidad) < 1) {
+        actual = objetivo;
+        velocidad = 0;
+      }
       dibujar();
+      // prepara los cuadros que vienen, para que no traben al mostrarse
+      const sentido = Math.sign(velocidad);
+      if (sentido) {
+        for (let k = 1; k <= 4; k++) {
+          imagenes[Math.round(actual) + k * sentido]?.decode().catch(() => {});
+        }
+      }
       raf = requestAnimationFrame(animar);
     };
 
@@ -173,10 +128,13 @@ export default function HeroOrden() {
       // el recorrido termina en la última parada; después sube la tarjeta
       const largo = seccion.querySelector('.sx-parada:last-of-type').offsetTop;
       const p = Math.min(1, Math.max(0, -seccion.getBoundingClientRect().top / largo));
-      objetivo = cuadroEn(p);
-      setPanel(CORTES.reduce((n, corte, i) => (p >= corte ? i : n), 0));
+      const parada = CORTES.reduce((n, corte, i) => (p >= corte ? i : n), 0);
+      objetivo = PARADAS[parada];
+      setPanel(parada);
     };
 
+    // En celular alcanza con la versión chica
+    const carpeta = window.innerWidth < 700 ? '720' : '1200';
     const pedir = quieto ? [TOTAL - 1] : [...Array(TOTAL).keys()];
     pedir.forEach((i) => {
       const img = new Image();
@@ -184,13 +142,18 @@ export default function HeroOrden() {
         huella = '';
         dibujar();
       };
-      img.src = cuadro(i);
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = cuadro('webp', i, 'webp');
+      };
+      img.src = cuadro(carpeta, i);
       imagenes[i] = img;
     });
 
     // Solo redibuja mientras la intro está en pantalla
     const observador = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf);
+      antes = 0;
       if (e.isIntersecting) raf = requestAnimationFrame(animar);
     });
     observador.observe(seccionRef.current);
@@ -209,16 +172,20 @@ export default function HeroOrden() {
     };
   }, [quieto]);
 
-  // Cada palabra se ajusta para ocupar todo el ancho, sea corta o larga
+  // Todas las palabras usan el mismo tamaño: el que hace entrar a la más larga
   useEffect(() => {
     const ajustar = () => {
       const visual = visualRef.current;
       if (!visual) return;
-      visual.querySelectorAll('.sx-gigante').forEach((el) => {
-        el.style.fontSize = '100px';
-        const justo = (visual.clientWidth * 0.92 * 100) / el.offsetWidth;
-        el.style.fontSize = `${Math.min(justo, window.innerHeight * 0.2)}px`;
-      });
+      const palabras = [...visual.querySelectorAll('.sx-gigante')];
+      palabras.forEach((el) => (el.style.fontSize = '100px'));
+      const ancha = Math.max(...palabras.map((el) => el.offsetWidth));
+      const justo = (visual.clientWidth * 0.92 * 100) / ancha;
+      // que entre en su franja, sin llegar a los objetos
+      const estira = parseFloat(getComputedStyle(palabras[0]).getPropertyValue('--estira')) || 1;
+      const alto = palabras[0].parentElement.clientHeight / (estira * 1.14);
+      const cuerpo = `${Math.min(justo, alto)}px`;
+      palabras.forEach((el) => (el.style.fontSize = cuerpo));
     };
     ajustar();
     document.fonts?.load('900 100px Archivo').then(ajustar, () => {});
@@ -227,14 +194,13 @@ export default function HeroOrden() {
     return () => window.removeEventListener('resize', ajustar);
   }, []);
 
-  const clase = (i) => `sx-panel${quieto || panel === i ? ' is-on' : ''}`;
   const visible = quieto ? 0 : panel;
 
   return (
     <header ref={seccionRef} className={`sx-historia${quieto ? ' is-quieto' : ''}`}>
       {!quieto &&
         CORTES.map((corte, i) => (
-          <i key={corte} className="sx-parada" style={{ top: `${i * 100}vh` }} aria-hidden="true" />
+          <i key={corte} className="sx-parada" style={{ top: `${i * TRAMO}vh` }} aria-hidden="true" />
         ))}
       <div className="sx-escena">
         <div className="sx-visual" ref={visualRef}>
@@ -246,35 +212,10 @@ export default function HeroOrden() {
           />
         </div>
 
-        <div className="sx-textos">
-          <div className={clase(0)}>
-            <h1 className="sx-promesa">
-              No te adaptes al sistema. <em>Adaptá el sistema a tu empresa.</em>
-            </h1>
-            <p className="sx-bajada">
-              Primero diagnosticamos y ordenamos. Después conectamos y automatizamos.
-            </p>
-          </div>
-
-          {PASOS.map((paso, i) => (
-            <div key={paso.nombre} className={clase(i + 1)}>
-              <span className="sx-paso-num">
-                Paso {i + 1} de {PASOS.length} · {paso.nombre}
-              </span>
-              <p className="sx-paso-texto">{paso.texto}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="sx-acciones">
-          <BotonContacto />
-          <div className="sx-avance" aria-hidden="true">
-            {CORTES.map((_, i) => (
-              <span key={i} className={i <= panel ? 'is-on' : ''} />
-            ))}
-          </div>
-          <span className={`sx-pista${panel === 0 ? ' is-on' : ''}`}>Deslizá para ver cómo</span>
-        </div>
+        {/* el título de la página queda para buscadores y lectores de pantalla */}
+        <h1 className="sx-oculto">
+          Sistematizá: no te adaptes al sistema, adaptá el sistema a tu empresa.
+        </h1>
       </div>
     </header>
   );

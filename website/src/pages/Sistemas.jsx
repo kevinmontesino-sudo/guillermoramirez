@@ -21,11 +21,9 @@ export default function Sistemas() {
     const tituloAnterior = document.title;
     document.title = 'Sistematizá tu empresa | Guillermo Ramírez';
     document.body.classList.add('sx-tema', 'text-white');
-    document.documentElement.classList.add('sx-snap');
     return () => {
       document.title = tituloAnterior;
       document.body.classList.remove('sx-tema', 'text-white');
-      document.documentElement.classList.remove('sx-snap');
     };
   }, []);
 
