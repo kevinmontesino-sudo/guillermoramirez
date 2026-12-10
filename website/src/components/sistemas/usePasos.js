@@ -16,6 +16,7 @@ export default function usePasos(seccionRef, total, cambiarPaso, activo) {
     const seccion = seccionRef.current;
     let raf = 0;
     let viajando = false;
+    let tragando = false; // inercia que sobra después de salir de la intro
     let ultimaRueda = 0;
     let toque = null;
     let reposo = 0;
@@ -29,6 +30,7 @@ export default function usePasos(seccionRef, total, cambiarPaso, activo) {
       const desde = window.scrollY;
       const inicio = performance.now();
       viajando = true;
+      tragando = hasta > desde;
       cancelAnimationFrame(raf);
       const mover = (ahora) => {
         const t = Math.min(1, (ahora - inicio) / DURACION);
@@ -58,13 +60,17 @@ export default function usePasos(seccionRef, total, cambiarPaso, activo) {
     const ajeno = (e) => e.target.closest?.('nav, input, textarea, select');
 
     const alRodar = (e) => {
-      if (e.ctrlKey || ajeno(e) || !enIntro()) return;
-      e.preventDefault();
-      if (Math.abs(e.deltaY) < 4) return;
+      if (e.ctrlKey || ajeno(e)) return;
       const ahora = performance.now();
       // la inercia del trackpad cuenta como el mismo gesto
       const seguido = ahora - ultimaRueda < RUEDA_EN_REPOSO;
+      if (!seguido) tragando = false;
+      // se anota siempre: si el envión llega arriba desde abajo, no retrocede un paso
       ultimaRueda = ahora;
+      if (!enIntro() && !tragando) return;
+      e.preventDefault();
+      e.deIntro = true; // el scroll con inercia no lo toma
+      if (!enIntro() || Math.abs(e.deltaY) < 4) return;
       if (!seguido) avanzar(Math.sign(e.deltaY));
     };
 
