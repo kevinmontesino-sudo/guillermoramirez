@@ -1,15 +1,17 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Sistemas from './pages/Sistemas';
-import Recursos from './pages/Recursos';
-import RecursoDetalle from './pages/RecursoDetalle';
-import Directorio from './pages/Directorio';
-import Admin from './pages/Admin';
-import Privacidad from './pages/Privacidad';
 import AvisoCookies from './components/AvisoCookies';
+
+// Se descargan recién cuando se visitan
+const Directorio = lazy(() => import('./pages/Directorio'));
+const Recursos = lazy(() => import('./pages/Recursos'));
+const RecursoDetalle = lazy(() => import('./pages/RecursoDetalle'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Privacidad = lazy(() => import('./pages/Privacidad'));
 
 // ScrollToTop: ensures page starts at top on route change, and handles hash scrolling
 function ScrollToTop() {
@@ -38,6 +40,7 @@ function AppContent() {
       <ScrollToTop />
       <ScrollProgress />
       <Navbar />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/directorio" element={<Directorio />} />
@@ -48,6 +51,7 @@ function AppContent() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/privacidad" element={<Privacidad />} />
       </Routes>
+      </Suspense>
       <AvisoCookies />
     </>
   );

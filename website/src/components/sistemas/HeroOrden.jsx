@@ -6,7 +6,7 @@ const TOTAL = 121;
 // Cuadros con fondo transparente. AVIF en dos tamaños; WebP solo si el
 // navegador no lee AVIF.
 const cuadro = (carpeta, i, tipo = 'avif') =>
-  `/assets/sistemas/intro/${carpeta}/${String(i).padStart(3, '0')}.${tipo}`;
+  `/assets/sistemas/intro-v2/${carpeta}/${String(i).padStart(3, '0')}.${tipo}`;
 
 // Cinco paradas (promesa + 4 pasos)
 // Cuadro de cada parada: las conexiones aparecen recién en "Conectar".
