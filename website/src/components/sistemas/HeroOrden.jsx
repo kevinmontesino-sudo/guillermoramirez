@@ -130,20 +130,30 @@ export default function HeroOrden() {
 
     // En celular alcanza con la versión chica
     const carpeta = window.innerWidth < 700 ? '720' : '1200';
-    const pedir = quieto ? [TOTAL - 1] : [...Array(TOTAL).keys()];
-    pedir.forEach((i) => {
+    // Primero los cuadros donde frena cada palabra, después uno cada 8, 4, 2
+    // y al final todos: la animación sirve enseguida y se va afinando sola.
+    const todos = [...Array(TOTAL).keys()];
+    const pedir = quieto
+      ? [TOTAL - 1]
+      : [...new Set([...PARADAS, ...[8, 4, 2, 1].flatMap((c) => todos.filter((i) => i % c === 0))])];
+    let vigente = true;
+    const bajar = () => {
+      const i = pedir.shift();
+      if (!vigente || i === undefined) return;
       const img = new Image();
       img.onload = () => {
         huella = '';
         dibujar();
+        bajar();
       };
       img.onerror = () => {
-        img.onerror = null;
+        img.onerror = bajar;
         img.src = cuadro('webp', i, 'webp');
       };
       img.src = cuadro(carpeta, i);
       imagenes[i] = img;
-    });
+    };
+    for (let n = 0; n < 8; n++) bajar(); // de a 8, para no ahogar la conexión
 
     // Solo redibuja mientras la intro está en pantalla
     const observador = new IntersectionObserver(([e]) => {
@@ -154,6 +164,7 @@ export default function HeroOrden() {
     observador.observe(seccionRef.current);
 
     return () => {
+      vigente = false;
       observador.disconnect();
       cancelAnimationFrame(raf);
     };
