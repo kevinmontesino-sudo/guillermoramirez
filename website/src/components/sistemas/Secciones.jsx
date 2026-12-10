@@ -132,8 +132,8 @@ export function Recursos() {
           ))}
         </dl>
         <p className="sx-claude">
-          <b>Conectado con Claude</b>
-          <span>Consultás cómo cerró el día y tenés la respuesta, con tus datos, en el teléfono.</span>
+          <b>En tu teléfono</b>
+          <span>Consultás cómo cerró el día y tenés la respuesta, con tus datos, en el momento.</span>
         </p>
       </div>
     </section>

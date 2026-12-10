@@ -92,7 +92,7 @@ export const PUESTOS = [
 
 export const AVISOS = [
   { de: 'Vos', texto: '¿Cómo cerró el día?', propio: true },
-  { de: 'Claude', texto: 'Caja cerrada sin diferencias: $\u00a01.284.500.' },
+  { de: 'IA', texto: 'Caja cerrada sin diferencias: $\u00a01.284.500.' },
   { de: 'Stock', texto: 'Tres productos para reponer mañana.' },
   { de: 'Equipo', texto: '9 personas ficharon hoy. 1 con franco.' },
 ];

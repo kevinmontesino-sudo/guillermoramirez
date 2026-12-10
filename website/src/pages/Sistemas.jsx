@@ -11,6 +11,7 @@ import {
   Preguntas,
 } from '../components/sistemas/Secciones';
 import ContactForm from '../components/sistemas/ContactForm';
+import BotonContacto from '../components/sistemas/BotonContacto';
 import Footer from '../components/Footer';
 import './Sistemas.css';
 
@@ -42,6 +43,7 @@ export default function Sistemas() {
         <ContactForm />
       </main>
       <Footer variant="sistemas" />
+      <BotonContacto />
     </div>
   );
 }

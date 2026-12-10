@@ -18,6 +18,10 @@ const MAX_CUADROS_POR_SEGUNDO = 42;
 
 // Una palabra gigante por momento (promesa + 4 pasos)
 const PALABRAS = ['Sistematizá', ...PASOS.map((p) => p.nombre)];
+const BAJADAS = [
+  'No te adaptes al sistema. Adaptá el sistema a tu empresa.',
+  ...PASOS.map((p) => p.texto),
+];
 
 function Palabras({ visible }) {
   return (
@@ -193,9 +197,17 @@ export default function HeroOrden() {
   }, []);
 
   const visible = quieto ? 0 : panel;
+  const enUltimo = visible === PALABRAS.length - 1;
+
+  const irAPaso = (i) => {
+    window.dispatchEvent(new CustomEvent('sx:ir-paso', { detail: i }));
+  };
 
   return (
-    <header ref={seccionRef} className={`sx-historia${quieto ? ' is-quieto' : ''}`}>
+    <header
+      ref={seccionRef}
+      className={`sx-historia${quieto ? ' is-quieto' : ''}${enUltimo ? ' is-fin' : ''}`}
+    >
       <div className="sx-escena">
         <div className="sx-visual" ref={visualRef}>
           <Palabras visible={visible} />
@@ -204,6 +216,33 @@ export default function HeroOrden() {
             role="img"
             aria-label="Celular, cuaderno, tickets, calculadora, cajas y computadora sueltos que se ordenan y quedan conectados a un mismo centro"
           />
+        </div>
+
+        <div className="sx-hero-pie">
+          <p className="sx-hero-bajada" key={visible}>
+            {BAJADAS[visible]}
+          </p>
+
+          {!quieto && (
+            <div className="sx-hero-guia" aria-label="Progreso de la introducción">
+              <span className={`sx-hero-pista${visible > 0 ? ' is-oculta' : ''}`}>
+                Deslizá
+              </span>
+              <div className="sx-hero-barras" role="tablist">
+                {PALABRAS.map((nombre, i) => (
+                  <button
+                    key={nombre}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === visible}
+                    aria-label={`Paso ${i + 1}: ${nombre}`}
+                    className={`sx-hero-barra${i === visible ? ' is-activa' : i < visible ? ' is-hecha' : ''}`}
+                    onClick={() => irAPaso(i)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* el título de la página queda para buscadores y lectores de pantalla */}
