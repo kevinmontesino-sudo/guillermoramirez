@@ -215,6 +215,7 @@ export default function HeroOrden() {
             ref={canvasRef}
             role="img"
             aria-label="Celular, cuaderno, tickets, calculadora, cajas y computadora sueltos que se ordenan y quedan conectados a un mismo centro"
+            onContextMenu={(e) => e.preventDefault()}
           />
         </div>
 

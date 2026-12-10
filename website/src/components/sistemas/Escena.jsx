@@ -49,6 +49,10 @@ export default function Escena({ nombre, alt, unaVez = false, velocidad = 1 }) {
       playsInline
       loop={!unaVez}
       preload="metadata"
+      controlsList="nodownload noplaybackrate"
+      disablePictureInPicture
+      draggable={false}
+      onContextMenu={(e) => e.preventDefault()}
     />
   );
 }

@@ -118,6 +118,8 @@ export function Recursos() {
           height="896"
           loading="lazy"
           decoding="async"
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
           data-luz
         />
         <dl className="sx-cuatro">
@@ -174,6 +176,8 @@ export function Detras() {
           height="2999"
           loading="lazy"
           decoding="async"
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
         />
         <div>
           <span className="sx-etiqueta">Quién está detrás</span>
