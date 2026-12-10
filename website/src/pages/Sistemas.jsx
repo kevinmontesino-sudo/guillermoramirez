@@ -1,6 +1,5 @@
 import { useLayoutEffect } from 'react';
 import useRevealObserver from '../hooks/useRevealObserver';
-import useScrollSuave from '../hooks/useScrollSuave';
 import HeroOrden from '../components/sistemas/HeroOrden';
 import {
   Situaciones,
@@ -16,7 +15,6 @@ import './Sistemas.css';
 
 export default function Sistemas() {
   useRevealObserver();
-  useScrollSuave();
 
   // antes del primer pintado, para que no asome el amarillo del resto del sitio
   useLayoutEffect(() => {
