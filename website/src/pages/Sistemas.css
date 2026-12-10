@@ -24,27 +24,18 @@ body.sx-tema {
 }
 
 /* ---------- Historia con scroll ---------- */
+/* Una sola pantalla: los gestos cambian de paso en vez de scrollear */
 .sx-historia {
-    height: 480vh; /* 4 tramos de 70 + pantalla + tarjeta que sube */
     position: relative;
+    touch-action: none;
 }
 
-/* Al terminar la intro, la sección siguiente sube como una tarjeta y la tapa */
-.sx-historia + main > .sx-clara {
-    margin-top: -100vh;
-    min-height: 100vh;
-    z-index: 3;
-    border-radius: 0 clamp(36px, 7vw, 88px) 0 0;
-    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.5);
-}
-
-.sx-historia.is-quieto + main > .sx-clara {
-    margin-top: 0;
+.sx-historia.is-quieto {
+    touch-action: auto;
 }
 
 .sx-escena {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100vh;
     height: 100dvh; /* ocupa toda la pantalla, con o sin barra del navegador */
     display: flex;
@@ -933,15 +924,6 @@ body.sx-tema {
 }
 
 /* ---------- Pantallas completas, con scroll libre ---------- */
-.sx-parada {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 100vh;
-    pointer-events: none;
-}
-
 .sx-seccion.sx-pantalla {
     display: flex;
     flex-direction: column;

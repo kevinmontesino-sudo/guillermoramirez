@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PASOS } from '../../data/sistemas';
+import usePasos from './usePasos';
 
 const TOTAL = 121;
 // Cuadros con fondo transparente. AVIF en dos tamaños; WebP solo si el
@@ -14,10 +15,6 @@ const PARADAS = [0, 18, 64, 104, 120];
 // ritmo y, si se sigue deslizando, cambia de destino sin frenar en seco
 const FUERZA = 4.2; // más alto = más rápido
 const MAX_CUADROS_POR_SEGUNDO = 42;
-// Distancia de scroll entre paradas, en alturas de pantalla
-const TRAMO = 70;
-// A partir de qué avance se muestra cada panel: a mitad de camino entre paradas
-const CORTES = [0, 0.125, 0.375, 0.625, 0.875];
 
 // Una palabra gigante por momento (promesa + 4 pasos)
 const PALABRAS = ['Sistematizá', ...PASOS.map((p) => p.nombre)];
@@ -50,13 +47,20 @@ export default function HeroOrden() {
   const [quieto] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+  // cuadro hacia el que va la animación
+  const objetivoRef = useRef(quieto ? TOTAL - 1 : 0);
+  // un deslizamiento, un paso
+  usePasos(seccionRef, PARADAS.length, setPanel, !quieto);
+
+  useEffect(() => {
+    if (!quieto) objetivoRef.current = PARADAS[panel];
+  }, [panel, quieto]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const imagenes = [];
     let actual = quieto ? TOTAL - 1 : 0;
-    let objetivo = actual;
     let velocidad = 0;
     let antes = 0;
     let huella = '';
@@ -105,6 +109,7 @@ export default function HeroOrden() {
     const animar = (ahora) => {
       const dt = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0);
       antes = ahora;
+      const objetivo = objetivoRef.current;
       velocidad += (FUERZA * FUERZA * (objetivo - actual) - 2 * FUERZA * velocidad) * dt;
       velocidad = Math.max(-MAX_CUADROS_POR_SEGUNDO, Math.min(MAX_CUADROS_POR_SEGUNDO, velocidad));
       actual += velocidad * dt;
@@ -121,16 +126,6 @@ export default function HeroOrden() {
         }
       }
       raf = requestAnimationFrame(animar);
-    };
-
-    const alScrollear = () => {
-      const seccion = seccionRef.current;
-      // el recorrido termina en la última parada; después sube la tarjeta
-      const largo = seccion.querySelector('.sx-parada:last-of-type').offsetTop;
-      const p = Math.min(1, Math.max(0, -seccion.getBoundingClientRect().top / largo));
-      const parada = CORTES.reduce((n, corte, i) => (p >= corte ? i : n), 0);
-      objetivo = PARADAS[parada];
-      setPanel(parada);
     };
 
     // En celular alcanza con la versión chica
@@ -158,15 +153,7 @@ export default function HeroOrden() {
     });
     observador.observe(seccionRef.current);
 
-    if (!quieto) {
-      window.addEventListener('scroll', alScrollear, { passive: true });
-      window.addEventListener('resize', alScrollear);
-      alScrollear();
-    }
-
     return () => {
-      window.removeEventListener('scroll', alScrollear);
-      window.removeEventListener('resize', alScrollear);
       observador.disconnect();
       cancelAnimationFrame(raf);
     };
@@ -198,10 +185,6 @@ export default function HeroOrden() {
 
   return (
     <header ref={seccionRef} className={`sx-historia${quieto ? ' is-quieto' : ''}`}>
-      {!quieto &&
-        CORTES.map((corte, i) => (
-          <i key={corte} className="sx-parada" style={{ top: `${i * TRAMO}vh` }} aria-hidden="true" />
-        ))}
       <div className="sx-escena">
         <div className="sx-visual" ref={visualRef}>
           <Palabras visible={visible} />
