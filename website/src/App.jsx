@@ -12,6 +12,9 @@ const Recursos = lazy(() => import('./pages/Recursos'));
 const RecursoDetalle = lazy(() => import('./pages/RecursoDetalle'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Privacidad = lazy(() => import('./pages/Privacidad'));
+const PdfsTienda = lazy(() => import('./pages/PdfsTienda'));
+const PdfDetalle = lazy(() => import('./pages/PdfDetalle'));
+const PdfCompraEstado = lazy(() => import('./pages/PdfCompraEstado'));
 
 // ScrollToTop: ensures page starts at top on route change, and handles hash scrolling
 function ScrollToTop() {
@@ -35,11 +38,14 @@ function ScrollToTop() {
 }
 
 function AppContent() {
+  const { pathname } = useLocation();
+  const isPdfsStore = pathname === '/pdfs' || pathname.startsWith('/pdfs/');
+
   return (
     <>
       <ScrollToTop />
       <ScrollProgress />
-      <Navbar />
+      {!isPdfsStore && <Navbar />}
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -50,6 +56,9 @@ function AppContent() {
         <Route path="/recursos/:id" element={<RecursoDetalle />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/privacidad" element={<Privacidad />} />
+        <Route path="/pdfs" element={<PdfsTienda />} />
+        <Route path="/pdfs/compra/:orderId" element={<PdfCompraEstado />} />
+        <Route path="/pdfs/:slug" element={<PdfDetalle />} />
       </Routes>
       </Suspense>
       <AvisoCookies />

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /pdfs
+Disallow: /api/
 
 Sitemap: https://www.guillermoramirez.com.ar/sitemap.xml

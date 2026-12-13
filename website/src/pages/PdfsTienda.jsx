@@ -1,0 +1,341 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import useNoIndex from '../hooks/useNoIndex';
+import PortadaPdf from '../components/pdfs/PortadaPdf';
+import { fetchCatalogoPdfs, formatPrecioArs, formatTamanoPdf } from '../lib/tiendaPdfs';
+import { hayMedicion, retirarConsentimiento } from '../lib/medicion';
+import './Pdfs.css';
+
+function extraerPuntos(descripcion = '', max = 3) {
+  const bullets = String(descripcion)
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => /^[-•*]\s+/.test(l))
+    .map((l) => l.replace(/^[-•*]\s+/, '').trim());
+  return bullets.slice(0, max);
+}
+
+export default function PdfsTienda() {
+  useNoIndex('Guías y Manuales en PDF | Guillermo Ramírez');
+
+  const [banners, setBanners] = useState({});
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [demoPreview, setDemoPreview] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setCargando(true);
+    setError('');
+    fetchCatalogoPdfs()
+      .then((res) => {
+        if (!alive) return;
+        setBanners(res.banners || {});
+        setProductos(res.productos || []);
+        setDemoPreview(Boolean(res.demoPreview));
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setError(err.message || 'No se pudo cargar la tienda.');
+      })
+      .finally(() => {
+        if (alive) setCargando(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const { destacado, resto } = useMemo(() => {
+    if (!productos.length) return { destacado: null, resto: [] };
+    const idxDest = productos.findIndex((p) => p.destacado);
+    const featured = idxDest >= 0 ? productos[idxDest] : productos[0];
+    const others = productos.filter((p) => p.id !== featured.id);
+    return { destacado: featured, resto: others };
+  }, [productos]);
+
+  const cinta = banners.cinta_superior?.activo ? banners.cinta_superior : null;
+  const hero = banners.hero?.activo ? banners.hero : null;
+  const footerCta = banners.footer_cta?.activo ? banners.footer_cta : null;
+  const puntosDestacado = useMemo(
+    () => (destacado ? extraerPuntos(destacado.descripcion, 3) : []),
+    [destacado]
+  );
+
+  return (
+    <div className="pdfs-store">
+      {cinta && (cinta.badge || cinta.titulo) && (
+        <div className="pdfs-ribbon" role="note">
+          <div className="pdfs-wrap pdfs-ribbon-inner">
+            {cinta.badge && <span className="pdfs-ribbon-badge">{cinta.badge}</span>}
+            {cinta.titulo && <span className="pdfs-ribbon-text">{cinta.titulo}</span>}
+          </div>
+        </div>
+      )}
+
+      <header className="pdfs-topbar">
+        <div className="pdfs-wrap pdfs-topbar-inner">
+          <span className="pdfs-brand">GUILLERMO RAMÍREZ</span>
+          <span className="pdfs-topbar-pill">BIBLIOTECA DIGITAL · PDF</span>
+        </div>
+      </header>
+
+      {demoPreview && (
+        <div className="pdfs-wrap">
+          <div className="pdfs-demo-banner" role="status">
+            Vista previa local con datos de ejemplo (el backend <code>/api/pdfs</code> no está activo en{' '}
+            <code>vite dev</code>).
+          </div>
+        </div>
+      )}
+
+      <main>
+        {/* Banner principal editable por MCP */}
+        <section
+          className={`pdfs-hero${hero?.imagen_url ? ' has-bg-image' : ''}`}
+          style={hero?.imagen_url ? { '--hero-bg-image': `url(${hero.imagen_url})` } : undefined}
+        >
+          <div className="pdfs-wrap pdfs-hero-inner">
+            {hero?.badge && <span className="pdfs-eyebrow">{hero.badge}</span>}
+            <h1 className="pdfs-hero-title">
+              {hero?.titulo || 'Manuales accionables para ordenar y escalar tu negocio'}
+            </h1>
+            {hero?.subtitulo && <p className="pdfs-hero-sub">{hero.subtitulo}</p>}
+
+            <div className="pdfs-hero-actions">
+              {hero?.cta_texto && hero?.cta_url && (
+                hero.cta_url.startsWith('/') ? (
+                  <Link to={hero.cta_url} className="pdfs-btn pdfs-btn--primary">
+                    {hero.cta_texto}
+                  </Link>
+                ) : (
+                  <a href={hero.cta_url} className="pdfs-btn pdfs-btn--primary">
+                    {hero.cta_texto}
+                  </a>
+                )
+              )}
+              <div className="pdfs-trust-row">
+                <span className="pdfs-trust-chip">Pago seguro con Mercado Pago</span>
+                <span className="pdfs-trust-chip">Descarga inmediata en PDF</span>
+                <span className="pdfs-trust-chip">Pago único en ARS</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Estado de carga / error / vacío */}
+        {cargando && (
+          <section className="pdfs-section">
+            <div className="pdfs-wrap">
+              <div className="pdfs-skeleton-featured" aria-label="Cargando guías" />
+              <div className="pdfs-grid">
+                <div className="pdfs-skeleton-card" />
+                <div className="pdfs-skeleton-card" />
+                <div className="pdfs-skeleton-card" />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {!cargando && error && (
+          <section className="pdfs-section">
+            <div className="pdfs-wrap">
+              <div className="pdfs-state-box" role="alert">
+                <h2>No pudimos cargar las guías</h2>
+                <p>{error}</p>
+                <button
+                  type="button"
+                  className="pdfs-btn pdfs-btn--secondary"
+                  onClick={() => window.location.reload()}
+                >
+                  Reintentar
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {!cargando && !error && !destacado && (
+          <section className="pdfs-section">
+            <div className="pdfs-wrap">
+              <div className="pdfs-state-box">
+                <h2>Todavía no hay guías publicadas</h2>
+                <p>Volvé pronto o revisá el link que recibiste.</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* PDF Destacado primero */}
+        {!cargando && !error && destacado && (
+          <section id="destacado" className="pdfs-section pdfs-section--featured">
+            <div className="pdfs-wrap">
+              <div className="pdfs-section-head">
+                <span className="pdfs-kicker">RECOMENDADO PARA ARRANCAR</span>
+                <h2 className="pdfs-section-title">Guía destacada</h2>
+              </div>
+
+              <article className="pdfs-featured-card">
+                <Link to={`/pdfs/${destacado.slug}`} className="pdfs-featured-cover-link">
+                  <PortadaPdf
+                    titulo={destacado.titulo}
+                    portadaUrl={destacado.portada_url}
+                    destacado
+                    priority
+                    size="featured"
+                  />
+                </Link>
+
+                <div className="pdfs-featured-body">
+                  <div className="pdfs-badges-row">
+                    <span className="pdfs-badge pdfs-badge--gold">DESTACADO</span>
+                    <span className="pdfs-badge">FORMATO PDF</span>
+                    {formatTamanoPdf(destacado.archivo_tamano_bytes) && (
+                      <span className="pdfs-badge">{formatTamanoPdf(destacado.archivo_tamano_bytes)}</span>
+                    )}
+                  </div>
+
+                  <h3 className="pdfs-featured-title">
+                    <Link to={`/pdfs/${destacado.slug}`}>{destacado.titulo}</Link>
+                  </h3>
+
+                  <p className="pdfs-featured-desc">
+                    {destacado.descripcion_corta || destacado.descripcion}
+                  </p>
+
+                  {puntosDestacado.length > 0 && (
+                    <ul className="pdfs-featured-list">
+                      {puntosDestacado.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="pdfs-featured-cta-bar">
+                    <div className="pdfs-price-block">
+                      <span className="pdfs-price-label">Precio único</span>
+                      <div className="pdfs-price-value">
+                        {formatPrecioArs(destacado.precio_ars)}
+                        <span className="pdfs-price-currency">ARS</span>
+                      </div>
+                    </div>
+
+                    <Link to={`/pdfs/${destacado.slug}`} className="pdfs-btn pdfs-btn--primary pdfs-btn--lg">
+                      Ver guía y comprar →
+                    </Link>
+                  </div>
+
+                  <p className="pdfs-micro-trust">
+                    Pagás con tarjeta, débito o dinero en cuenta vía Mercado Pago. Apenas se acredita, se habilita tu enlace privado de descarga.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </section>
+        )}
+
+        {/* Grilla con el resto de los PDFs */}
+        {!cargando && !error && resto.length > 0 && (
+          <section id="catalogo" className="pdfs-section">
+            <div className="pdfs-wrap">
+              <div className="pdfs-section-head">
+                <span className="pdfs-kicker">CATÁLOGO COMPLETO</span>
+                <h2 className="pdfs-section-title">Más guías en PDF</h2>
+              </div>
+
+              <div className="pdfs-grid">
+                {resto.map((pdf) => (
+                  <article key={pdf.id} className="pdfs-card">
+                    <Link to={`/pdfs/${pdf.slug}`} className="pdfs-card-link">
+                      <div className="pdfs-card-media">
+                        <PortadaPdf titulo={pdf.titulo} portadaUrl={pdf.portada_url} size="card" />
+                      </div>
+                      <div className="pdfs-card-body">
+                        <h3 className="pdfs-card-title">{pdf.titulo}</h3>
+                        <p className="pdfs-card-desc">
+                          {pdf.descripcion_corta || pdf.descripcion}
+                        </p>
+                        <div className="pdfs-card-footer">
+                          <div className="pdfs-card-price">
+                            <span>{formatPrecioArs(pdf.precio_ars)}</span>
+                            <small>ARS</small>
+                          </div>
+                          <span className="pdfs-card-cta">Ver PDF →</span>
+                        </div>
+                      </div>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Banner inferior opcional editable por MCP */}
+        {footerCta && footerCta.titulo && (
+          <section className="pdfs-section">
+            <div className="pdfs-wrap">
+              <div className="pdfs-footer-banner">
+                {footerCta.badge && <span className="pdfs-eyebrow">{footerCta.badge}</span>}
+                <h2>{footerCta.titulo}</h2>
+                {footerCta.subtitulo && <p>{footerCta.subtitulo}</p>}
+                {footerCta.cta_texto && footerCta.cta_url && (
+                  footerCta.cta_url.startsWith('/') ? (
+                    <Link to={footerCta.cta_url} className="pdfs-btn pdfs-btn--primary">
+                      {footerCta.cta_texto}
+                    </Link>
+                  ) : (
+                    <a href={footerCta.cta_url} className="pdfs-btn pdfs-btn--primary">
+                      {footerCta.cta_texto}
+                    </a>
+                  )
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Bloque de confianza / preguntas frecuentes rápidas */}
+        <section className="pdfs-section pdfs-faq-section">
+          <div className="pdfs-wrap">
+            <div className="pdfs-faq-grid">
+              <div className="pdfs-faq-item">
+                <h3>¿Cómo recibo el PDF?</h3>
+                <p>
+                  Al terminar el pago en Mercado Pago volvés automáticamente a tu pantalla de confirmación y se habilita el botón de descarga inmediata.
+                </p>
+              </div>
+              <div className="pdfs-faq-item">
+                <h3>¿Con qué medios puedo pagar?</h3>
+                <p>
+                  Mercado Pago Checkout Pro: tarjeta de crédito, débito, dinero en cuenta o transferencia. Sin suscripciones ni cargos ocultos.
+                </p>
+              </div>
+              <div className="pdfs-faq-item">
+                <h3>¿Cuánto dura el link de descarga?</h3>
+                <p>
+                  Tu enlace privado es personal y vence automáticamente pasadas las 24 horas para proteger el material. Descargalo y guardalo en tu celular o compu.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="pdfs-footer">
+        <div className="pdfs-wrap pdfs-footer-inner">
+          <span>© 2026 Guillermo Ramírez</span>
+          <div className="pdfs-footer-links">
+            <Link to="/privacidad">Privacidad</Link>
+            {hayMedicion && (
+              <button type="button" className="pdfs-link-btn" onClick={retirarConsentimiento}>
+                Cookies
+              </button>
+            )}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
