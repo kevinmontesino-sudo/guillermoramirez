@@ -1,18 +1,24 @@
-/* Medición de la web: Píxel de Meta, Google Analytics 4 y conversiones de
-   Google Ads.
+/* Medición de la web: Píxel de Meta, API de Conversiones (/api/meta-capi),
+   Google Analytics 4 y conversiones de Google Ads.
 
    Reglas:
-   - No se carga NADA de terceros hasta que la persona acepta las cookies.
+   - No se carga NADA de terceros ni se llama a /api/meta-capi hasta que la
+     persona acepta las cookies.
    - Si faltan los IDs en las variables de entorno, todo queda apagado y la
      web funciona igual (sirve para desarrollo y para antes de tener cuentas).
-   - Cada conversión lleva un event_id; más adelante la API de Conversiones
-     (servidor) usa el mismo para que Meta no cuente dos veces.
+   - Cada conversión lleva un event_id compartido entre navegador (fbq) y
+     servidor (/api/meta-capi) para que Meta dedupliqúe y no cuente dos veces.
 
-   Variables (se cargan en .env.local y en Vercel):
+   Variables frontend (se cargan en .env.local y en Vercel):
      VITE_META_PIXEL_ID       ID del píxel de Meta
      VITE_GA4_ID              ID de medición de Analytics, formato G-XXXXXXX
      VITE_GADS_ID             ID de Google Ads, formato AW-XXXXXXXXX
      VITE_GADS_LEAD_LABEL     etiqueta de la conversión "consulta" de Google Ads
+
+   Variables servidor para /api/meta-capi (solo Vercel / .env.local, sin VITE_):
+     META_PIXEL_ID            ID del píxel de Meta
+     META_CAPI_TOKEN          token de acceso de la API de Conversiones
+     META_TEST_EVENT_CODE     código opcional de eventos de prueba de Meta
 */
 
 const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID || '';
@@ -189,13 +195,73 @@ function nuevoId() {
   return window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function leerCookie(nombre) {
+  try {
+    const prefijo = `${nombre}=`;
+    const partes = document.cookie ? document.cookie.split(';') : [];
+    for (const parte of partes) {
+      const limpia = parte.trim();
+      if (limpia.startsWith(prefijo)) {
+        return decodeURIComponent(limpia.slice(prefijo.length));
+      }
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+/* Reenvía el evento a /api/meta-capi con el mismo event_id que el Píxel.
+   Respeta estrictamente el consentimiento: si no es 'si', no envía nada. */
+export function enviarEventoMetaCapi({ eventName, eventId, customData, userData } = {}) {
+  if (leerConsentimiento() !== 'si' || !PIXEL_ID) return false;
+  if (!eventName || !eventId) return false;
+
+  const fbp = leerCookie('_fbp') || undefined;
+  let fbc = leerCookie('_fbc') || undefined;
+  if (!fbc) {
+    const fbclid = leerAtribucion().fbclid;
+    if (fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+  }
+
+  const payload = {
+    consent: true,
+    event_name: eventName,
+    event_id: String(eventId),
+    event_time: Math.floor(Date.now() / 1000),
+    event_source_url: window.location.href,
+    fbp,
+    fbc,
+    user_data: userData || {},
+    custom_data: customData || {},
+  };
+
+  try {
+    fetch('/api/meta-capi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /* Una consulta o una descarga. Devuelve el event_id usado. */
-export function rastrearLead(nombreContenido) {
+export function rastrearLead(nombreContenido, datosUsuario = {}) {
   const eventId = nuevoId();
   if (!activarMedicion()) return eventId;
   if (window.fbq) {
     window.fbq('track', 'Lead', { content_name: nombreContenido }, { eventID: eventId });
   }
+  enviarEventoMetaCapi({
+    eventName: 'Lead',
+    eventId,
+    customData: { content_name: nombreContenido },
+    userData: datosUsuario,
+  });
   if (window.gtag) {
     if (GA4_ID) window.gtag('event', 'generate_lead', { content_name: nombreContenido });
     if (GADS_ID && GADS_LEAD_LABEL) {
@@ -209,10 +275,16 @@ export function rastrearLead(nombreContenido) {
 }
 
 /* Clic en un botón de contacto (WhatsApp, cuando exista). */
-export function rastrearContacto(origen) {
+export function rastrearContacto(origen, datosUsuario = {}) {
   const eventId = nuevoId();
   if (!activarMedicion()) return eventId;
   if (window.fbq) window.fbq('track', 'Contact', { content_name: origen }, { eventID: eventId });
+  enviarEventoMetaCapi({
+    eventName: 'Contact',
+    eventId,
+    customData: { content_name: origen },
+    userData: datosUsuario,
+  });
   if (window.gtag && GA4_ID) window.gtag('event', 'contact', { content_name: origen });
   return eventId;
 }

@@ -62,7 +62,7 @@ export default function RegaloGuia() {
           email: limpio,
           recurso: regalo.slug,
         });
-        if (!dbError) rastrearLead(regalo.slug);
+        if (!dbError) rastrearLead(regalo.slug, { email: limpio });
       } catch {
         /* sin ruido: no es problema de quien descarga */
       }

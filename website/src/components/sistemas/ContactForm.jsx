@@ -37,10 +37,11 @@ export default function ContactForm() {
       return;
     }
 
+    const emailLimpio = form.email.trim();
     const { error: dbError } = await insertarConOrigen(supabase, 'consultas', {
       nombre: form.nombre.trim(),
       empresa: form.empresa.trim() || null,
-      email: form.email.trim(),
+      email: emailLimpio,
       mensaje: form.mensaje.trim(),
     });
 
@@ -51,7 +52,7 @@ export default function ContactForm() {
       return;
     }
 
-    rastrearLead('consulta_sistemas');
+    rastrearLead('consulta_sistemas', { email: emailLimpio });
     setEnviado(true);
     setForm(VACIO);
   };

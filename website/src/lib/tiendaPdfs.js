@@ -1,4 +1,9 @@
-import { activarMedicion, leerAtribucion } from './medicion';
+import {
+  activarMedicion,
+  enviarEventoMetaCapi,
+  leerAtribucion,
+  leerConsentimiento,
+} from './medicion';
 import { MOCK_BANNERS, MOCK_PRODUCTOS } from '../data/tiendaPdfsMock';
 
 const ARS_FORMATTER = new Intl.NumberFormat('es-AR', {
@@ -145,6 +150,13 @@ export async function iniciarCheckoutPdf({ slug, email, nombre }) {
         'No pudimos conectar con Mercado Pago en este momento. Probá nuevamente en unos segundos.'
     );
   }
+  if (data.order_id && email?.trim() && leerConsentimiento() === 'si') {
+    try {
+      sessionStorage.setItem(`pdf-checkout-email-${data.order_id}`, email.trim());
+    } catch {
+      /* sin sessionStorage */
+    }
+  }
   return data;
 }
 
@@ -164,13 +176,23 @@ export async function consultarEstadoOrden({ orderId, token }) {
 }
 
 /**
- * Eventos de embudo para Meta Pixel y GA4 (respeta el consentimiento de cookies).
+ * Eventos de embudo para Meta Pixel, Meta CAPI (/api/meta-capi) y GA4.
+ * Respeta estrictamente el consentimiento de cookies.
+ * Para Purchase utiliza el id de la orden (`orderId`) como `event_id` en ambos canales.
  */
-export function rastrearEventoTienda(tipo, { slug, titulo, precioArs, orderId } = {}) {
+export function rastrearEventoTienda(
+  tipo,
+  { slug, titulo, precioArs, orderId, email, telefono } = {}
+) {
   if (!activarMedicion()) return;
 
   const value = Number(precioArs || 0);
-  const eventId = orderId ? `${tipo}-${orderId}` : `${tipo}-${slug || 'store'}-${Date.now()}`;
+  const eventId =
+    tipo === 'Purchase' && orderId
+      ? String(orderId)
+      : orderId
+        ? `${tipo}-${orderId}`
+        : `${tipo}-${slug || 'store'}-${Date.now()}`;
 
   if (tipo === 'ViewContent') {
     if (window.fbq) {
@@ -195,21 +217,23 @@ export function rastrearEventoTienda(tipo, { slug, titulo, precioArs, orderId } 
       });
     }
   } else if (tipo === 'InitiateCheckout') {
+    const customData = {
+      content_type: 'product',
+      content_ids: slug ? [slug] : [],
+      content_name: titulo || slug,
+      value,
+      currency: 'ARS',
+      num_items: 1,
+    };
     if (window.fbq) {
-      window.fbq(
-        'track',
-        'InitiateCheckout',
-        {
-          content_type: 'product',
-          content_ids: slug ? [slug] : [],
-          content_name: titulo || slug,
-          value,
-          currency: 'ARS',
-          num_items: 1,
-        },
-        { eventID: eventId }
-      );
+      window.fbq('track', 'InitiateCheckout', customData, { eventID: eventId });
     }
+    enviarEventoMetaCapi({
+      eventName: 'InitiateCheckout',
+      eventId,
+      customData,
+      userData: { email, telefono },
+    });
     if (window.gtag) {
       window.gtag('event', 'begin_checkout', {
         currency: 'ARS',
@@ -219,28 +243,40 @@ export function rastrearEventoTienda(tipo, { slug, titulo, precioArs, orderId } 
     }
   } else if (tipo === 'Purchase') {
     const dedupKey = orderId ? `pdf-purchase-tracked-${orderId}` : null;
+    let buyerEmail = email;
     try {
       if (dedupKey && sessionStorage.getItem(dedupKey)) return;
       if (dedupKey) sessionStorage.setItem(dedupKey, '1');
+      if (!buyerEmail && orderId) {
+        const storedEmail = sessionStorage.getItem(`pdf-checkout-email-${orderId}`);
+        if (storedEmail) {
+          buyerEmail = storedEmail;
+          sessionStorage.removeItem(`pdf-checkout-email-${orderId}`);
+        }
+      }
     } catch {
       /* sin sessionStorage */
     }
 
+    const customData = {
+      content_type: 'product',
+      content_ids: slug ? [slug] : [],
+      content_name: titulo || slug,
+      value,
+      currency: 'ARS',
+      num_items: 1,
+      ...(orderId ? { order_id: String(orderId) } : {}),
+    };
+
     if (window.fbq) {
-      window.fbq(
-        'track',
-        'Purchase',
-        {
-          content_type: 'product',
-          content_ids: slug ? [slug] : [],
-          content_name: titulo || slug,
-          value,
-          currency: 'ARS',
-          num_items: 1,
-        },
-        { eventID: eventId }
-      );
+      window.fbq('track', 'Purchase', customData, { eventID: eventId });
     }
+    enviarEventoMetaCapi({
+      eventName: 'Purchase',
+      eventId,
+      customData,
+      userData: { email: buyerEmail, telefono },
+    });
     if (window.gtag) {
       window.gtag('event', 'purchase', {
         transaction_id: orderId || eventId,

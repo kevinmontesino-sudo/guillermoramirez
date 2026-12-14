@@ -125,6 +125,7 @@ export default function PdfDetalle() {
       slug: producto.slug,
       titulo: producto.titulo,
       precioArs: producto.precio_ars,
+      email: email.trim() || undefined,
     });
 
     try {

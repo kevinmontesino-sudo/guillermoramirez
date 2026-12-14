@@ -65,3 +65,14 @@ export function getStorageConfig() {
 export function getMcpToken() {
   return process.env.MCP_API_TOKEN || '';
 }
+
+export function getMetaCapiConfig() {
+  const rawVersion = (process.env.META_GRAPH_API_VERSION || 'v21.0').trim();
+  const apiVersion = /^v\d+\.\d+$/.test(rawVersion) ? rawVersion : 'v21.0';
+  return {
+    pixelId: (process.env.META_PIXEL_ID || '').trim(),
+    accessToken: (process.env.META_CAPI_TOKEN || '').trim(),
+    testEventCode: (process.env.META_TEST_EVENT_CODE || '').trim(),
+    apiVersion,
+  };
+}
