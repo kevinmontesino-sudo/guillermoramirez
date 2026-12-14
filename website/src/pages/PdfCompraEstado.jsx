@@ -14,7 +14,7 @@ const MAX_POLL_ATTEMPTS = 24;
 const POLL_INTERVAL_MS = 2500;
 
 export default function PdfCompraEstado() {
-  useNoIndex('Confirmación de compra | Guías en PDF');
+  useNoIndex('Comprobante de compra | Manuales en PDF');
 
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
@@ -86,13 +86,13 @@ export default function PdfCompraEstado() {
     : 0;
 
   return (
-    <div className="pdfs-store">
+    <div className="pdfs-store pdfs-store--status">
       <header className="pdfs-topbar">
         <div className="pdfs-wrap pdfs-topbar-inner">
           <Link to="/pdfs" className="pdfs-back-link">
-            ← Volver a las guías
+            ← Volver al catálogo
           </Link>
-          <span className="pdfs-topbar-pill">ESTADO DE COMPRA</span>
+          <span className="pdfs-topbar-pill">Comprobante de compra</span>
         </div>
       </header>
 
@@ -102,17 +102,19 @@ export default function PdfCompraEstado() {
             <div className="pdfs-status-card">
               <div className="pdfs-spinner" aria-hidden="true" />
               <h1>Verificando tu pago…</h1>
-              <p>Estamos confirmando la acreditación directamente con Mercado Pago.</p>
+              <p className="pdfs-status-sub">
+                Estamos confirmando la acreditación directamente con Mercado Pago.
+              </p>
             </div>
           )}
 
           {!cargando && error && (
             <div className="pdfs-status-card" role="alert">
-              <span className="pdfs-status-pill is-error">NO VERIFICADO</span>
+              <span className="pdfs-status-pill is-error">No verificado</span>
               <h1>No pudimos consultar tu compra</h1>
-              <p>{error}</p>
+              <p className="pdfs-status-sub">{error}</p>
               <Link to="/pdfs" className="pdfs-btn pdfs-btn--primary">
-                Ir a la tienda de guías
+                Ir al catálogo de manuales
               </Link>
             </div>
           )}
@@ -122,7 +124,12 @@ export default function PdfCompraEstado() {
               {/* Estado aprobado y descarga lista */}
               {orden.estado === 'approved' && orden.descarga_disponible && orden.descarga_url && (
                 <>
-                  <span className="pdfs-status-pill is-success">PAGO CONFIRMADO</span>
+                  <div className="pdfs-receipt-head">
+                    <span className="pdfs-status-pill is-success">Pago confirmado</span>
+                    <span className="pdfs-receipt-code">
+                      Orden #{orden.order_id.slice(0, 8).toUpperCase()}
+                    </span>
+                  </div>
                   <h1>¡Listo! Ya podés descargar tu PDF</h1>
                   <p className="pdfs-status-sub">
                     Tu pago por <strong>{formatPrecioArs(orden.monto_ars)} ARS</strong> fue verificado.
@@ -140,7 +147,7 @@ export default function PdfCompraEstado() {
                     <div className="pdfs-status-meta">
                       <strong>{orden.producto.titulo}</strong>
                       <span>Archivo: {orden.producto.archivo_nombre}</span>
-                      <span>Orden: {orden.order_id.slice(0, 8).toUpperCase()}</span>
+                      <span>Total abonado: {formatPrecioArs(orden.monto_ars)} ARS</span>
                     </div>
                   </div>
 
@@ -166,7 +173,12 @@ export default function PdfCompraEstado() {
               {/* Aprobado pero enlace vencido o descargas agotadas */}
               {orden.estado === 'approved' && !orden.descarga_disponible && (
                 <>
-                  <span className="pdfs-status-pill is-warn">ENLACE NO DISPONIBLE</span>
+                  <div className="pdfs-receipt-head">
+                    <span className="pdfs-status-pill is-warn">Enlace no disponible</span>
+                    <span className="pdfs-receipt-code">
+                      Orden #{orden.order_id.slice(0, 8).toUpperCase()}
+                    </span>
+                  </div>
                   <h1>
                     {orden.motivo_no_disponible === 'limit_reached'
                       ? 'Alcanzaste el límite de descargas'
@@ -187,7 +199,7 @@ export default function PdfCompraEstado() {
               {(orden.estado === 'pending' || orden.estado === 'in_process') && (
                 <>
                   <div className="pdfs-spinner" aria-hidden="true" />
-                  <span className="pdfs-status-pill is-warn">ESPERANDO CONFIRMACIÓN</span>
+                  <span className="pdfs-status-pill is-warn">Esperando confirmación</span>
                   <h1>
                     {mpResult === 'failure'
                       ? 'El pago no se completó'
@@ -211,7 +223,7 @@ export default function PdfCompraEstado() {
                       to={`/pdfs/${orden.producto.slug}`}
                       className="pdfs-btn pdfs-btn--secondary"
                     >
-                      Volver al PDF
+                      Volver al libro
                     </Link>
                   </div>
 
@@ -230,7 +242,7 @@ export default function PdfCompraEstado() {
                 orden.estado === 'refunded') && (
                 <>
                   <span className="pdfs-status-pill is-error">
-                    {orden.estado === 'refunded' ? 'REEMBOLSADO' : 'PAGO NO APROBADO'}
+                    {orden.estado === 'refunded' ? 'Reembolsado' : 'Pago no aprobado'}
                   </span>
                   <h1>
                     {orden.estado === 'refunded'
@@ -246,7 +258,7 @@ export default function PdfCompraEstado() {
                     to={`/pdfs/${orden.producto.slug}`}
                     className="pdfs-btn pdfs-btn--primary pdfs-btn--lg"
                   >
-                    Intentar comprar nuevamente →
+                    Intentar comprar nuevamente
                   </Link>
                 </>
               )}
@@ -259,6 +271,7 @@ export default function PdfCompraEstado() {
         <div className="pdfs-wrap pdfs-footer-inner">
           <span>© 2026 Guillermo Ramírez</span>
           <div className="pdfs-footer-links">
+            <Link to="/pdfs">Catálogo</Link>
             <Link to="/privacidad">Privacidad</Link>
           </div>
         </div>

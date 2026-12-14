@@ -122,10 +122,10 @@ VALUES
   ),
   (
     'hero',
-    'GUÍAS PRÁCTICAS · EDICIÓN 2026',
-    'Manuales accionables para ordenar y escalar tu negocio sin vueltas',
-    'Lo que aplicamos todos los días con negocios reales, bajado a guías en PDF listas para implementar hoy mismo.',
-    'Ver guía destacada',
+    'CATÁLOGO DIGITAL · PDF',
+    'Manuales accionables para diferentes tipos de actividades',
+    'Guías prácticas en PDF, claras y directas, para descargar y aplicar hoy mismo.',
+    'Ver manual destacado',
     '#destacado',
     TRUE
   )
@@ -556,6 +556,8 @@ ALTER TABLE public.equipo_admin ENABLE ROW LEVEL SECURITY;
 INSERT INTO public.equipo_admin (email)
 VALUES
   ('CAMBIAR-ESTE-MAIL@ejemplo.com')
+  ('xmenosmasprendasbb@gmail.com'),
+  ('gerencia@xmenosmasprendas.com')
 ON CONFLICT (email) DO NOTHING;
 
 -- Devuelve TRUE solo si el usuario logueado en Supabase Auth tiene su email

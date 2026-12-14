@@ -1,35 +1,53 @@
 /* ==========================================================================
    TIENDA DE PDFs (/pdfs, /pdfs/:slug, /pdfs/compra/:orderId)
-   Mobile-first, alto contraste, foco total en conversión para tráfico de Meta Ads.
+   Catálogo blanco, limpio y confiable tipo librería moderna / Tiendanube.
    Aislado bajo .pdfs-store para no afectar el resto del sitio.
    ========================================================================== */
 
 body.pdfs-body {
-  background-color: #09090c;
-  color: #f4f4f6;
+  background-color: #ffffff;
+  color: #141418;
 }
 
 .pdfs-store {
-  --pdf-bg: #09090c;
-  --pdf-surface: #121218;
-  --pdf-surface-2: #181822;
-  --pdf-border: rgba(255, 255, 255, 0.09);
-  --pdf-border-strong: rgba(255, 255, 255, 0.18);
-  --pdf-text: #f5f5f7;
-  --pdf-muted: #a6a7b3;
-  --pdf-gold: #ffc800;
-  --pdf-gold-hover: #ffd633;
-  --pdf-green: #00e676;
-  --pdf-red: #ff4d4f;
+  --pdf-bg: #ffffff;
+  --pdf-surface: #f7f7f5;
+  --pdf-surface-alt: #f3f3f0;
+  --pdf-stage: #f6f6f4;
+  --pdf-line: #e5e5e0;
+  --pdf-line-strong: #d0d0c8;
+  --pdf-text: #141418;
+  --pdf-secondary: #5a5a66;
+  --pdf-muted: #767684;
+  --pdf-btn: #141418;
+  --pdf-btn-hover: #282832;
+  --pdf-brand-accent: #c92a1a;
+  --pdf-green: #15803d;
+  --pdf-green-hover: #166534;
+  --pdf-green-soft: #ecfdf3;
+  --pdf-green-border: #bbf7d0;
+  --pdf-warn-text: #92400e;
+  --pdf-warn-soft: #fef3c7;
+  --pdf-warn-border: #fde68a;
+  --pdf-error-text: #b91c1c;
+  --pdf-error-soft: #fef2f2;
+  --pdf-error-border: #fecaca;
+  --pdf-font: 'Archivo', 'Outfit', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --pdf-radius: 8px;
+  --pdf-radius-sm: 6px;
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(85% 45% at 50% 0%, rgba(255, 200, 0, 0.09) 0%, transparent 65%),
-    var(--pdf-bg);
+  background: var(--pdf-bg);
   color: var(--pdf-text);
-  font-family: var(--font-main, 'Outfit', sans-serif);
+  font-family: var(--pdf-font);
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pdfs-store--status {
+  background: var(--pdf-surface);
 }
 
 .pdfs-store main {
@@ -41,19 +59,27 @@ body.pdfs-body {
   text-decoration: none;
 }
 
-.pdfs-wrap {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 18px;
+.pdfs-store a:focus-visible,
+.pdfs-store button:focus-visible,
+.pdfs-store input:focus-visible {
+  outline: 2px solid var(--pdf-text);
+  outline-offset: 2px;
 }
 
-/* ---------- Cinta superior ---------- */
+.pdfs-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+
+/* ---------- Cinta superior (editable por MCP) ---------- */
 .pdfs-ribbon {
-  background: var(--pdf-gold);
-  color: #09090c;
-  font-size: 0.82rem;
-  font-weight: 600;
+  background: #141418;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
   padding: 8px 0;
 }
 
@@ -62,95 +88,108 @@ body.pdfs-body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 8px 10px;
   text-align: center;
 }
 
 .pdfs-ribbon-badge {
-  background: #09090c;
-  color: var(--pdf-gold);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 800;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-/* ---------- Topbar minimalista (sin menú del sitio) ---------- */
+/* ---------- Topbar blanca limpia ---------- */
 .pdfs-topbar {
-  border-bottom: 1px solid var(--pdf-border);
-  background: rgba(9, 9, 12, 0.84);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--pdf-line);
   position: sticky;
   top: 0;
   z-index: 30;
 }
 
 .pdfs-topbar-inner {
-  height: 56px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .pdfs-brand {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--pdf-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdfs-brand::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--pdf-brand-accent);
+  flex-shrink: 0;
 }
 
 .pdfs-topbar-pill {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--pdf-muted);
-  border: 1px solid var(--pdf-border-strong);
-  padding: 5px 10px;
-  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pdf-secondary);
+  white-space: nowrap;
 }
 
 .pdfs-back-link {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--pdf-text);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: color 0.18s ease;
+  transition: color 0.15s ease;
 }
 
 .pdfs-back-link:hover {
-  color: var(--pdf-gold);
+  color: var(--pdf-secondary);
 }
 
 /* ---------- Aviso de vista previa local ---------- */
 .pdfs-demo-banner {
   margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 200, 0, 0.35);
-  background: rgba(255, 200, 0, 0.08);
-  color: #ffe27a;
-  font-size: 0.85rem;
-  line-height: 1.4;
+  padding: 10px 14px;
+  border: 1px solid var(--pdf-line);
+  border-left: 3px solid var(--pdf-brand-accent);
+  border-radius: var(--pdf-radius-sm);
+  background: var(--pdf-surface);
+  color: var(--pdf-secondary);
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 
 .pdfs-demo-banner code {
   font-family: 'Fira Code', monospace;
-  font-size: 0.82em;
+  font-size: 0.84em;
+  color: var(--pdf-text);
+  background: var(--pdf-surface-alt);
+  padding: 1px 5px;
+  border-radius: 3px;
 }
 
-/* ---------- Hero Banner ---------- */
+/* ---------- Encabezado de catálogo (compacto, tipo librería) ---------- */
 .pdfs-hero {
   position: relative;
-  padding: 36px 0 28px;
-  border-bottom: 1px solid var(--pdf-border);
+  padding: clamp(28px, 4.5vw, 48px) 0 clamp(24px, 3.5vw, 36px);
+  border-bottom: 1px solid var(--pdf-line);
+  background: var(--pdf-bg);
   overflow: hidden;
 }
 
@@ -161,7 +200,7 @@ body.pdfs-body {
   background-image: var(--hero-bg-image);
   background-size: cover;
   background-position: center;
-  opacity: 0.2;
+  opacity: 0.08;
   z-index: 0;
 }
 
@@ -169,7 +208,7 @@ body.pdfs-body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(9, 9, 12, 0.55) 0%, #09090c 95%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, #ffffff 95%);
   z-index: 0;
 }
 
@@ -178,44 +217,50 @@ body.pdfs-body {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .pdfs-eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   align-self: flex-start;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--pdf-gold);
-  background: rgba(255, 200, 0, 0.1);
-  border: 1px solid rgba(255, 200, 0, 0.3);
-  padding: 5px 12px;
-  border-radius: 999px;
+  color: var(--pdf-secondary);
+}
+
+.pdfs-eyebrow::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  background: var(--pdf-brand-accent);
+  flex-shrink: 0;
 }
 
 .pdfs-hero-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(2.15rem, 8.5vw, 4.1rem);
-  line-height: 0.96;
+  font-size: clamp(1.65rem, 3.6vw, 2.5rem);
+  line-height: 1.14;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  max-width: 18ch;
-  color: #ffffff;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  color: var(--pdf-text);
+  text-wrap: balance;
 }
 
 .pdfs-hero-sub {
-  font-size: clamp(1rem, 3.6vw, 1.18rem);
-  line-height: 1.5;
-  color: var(--pdf-muted);
+  font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+  line-height: 1.55;
+  color: var(--pdf-secondary);
   max-width: 58ch;
 }
 
 .pdfs-hero-actions {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 16px;
   margin-top: 6px;
 }
@@ -223,77 +268,95 @@ body.pdfs-body {
 .pdfs-trust-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 8px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pdf-line);
+  width: 100%;
 }
 
 .pdfs-trust-chip {
-  font-size: 0.78rem;
-  color: #d6d7e0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--pdf-border);
-  padding: 6px 10px;
-  border-radius: 8px;
+  position: relative;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--pdf-secondary);
+  padding-left: 16px;
 }
 
-/* ---------- Botones ---------- */
+.pdfs-trust-chip::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pdf-green);
+}
+
+/* ---------- Botones limpios y contundentes ---------- */
 .pdfs-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 0;
-  border-radius: 12px;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.98rem;
-  padding: 13px 22px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--pdf-radius-sm);
+  font-family: var(--pdf-font);
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
   text-align: center;
 }
 
 .pdfs-btn:active {
-  transform: scale(0.985);
+  transform: translateY(0);
 }
 
 .pdfs-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.55;
   cursor: wait;
+  transform: none;
 }
 
 .pdfs-btn--primary {
-  background: var(--pdf-gold);
-  color: #09090c;
-  box-shadow: 0 10px 28px rgba(255, 200, 0, 0.22);
+  background: var(--pdf-btn);
+  color: #ffffff;
 }
 
 .pdfs-btn--primary:hover:not(:disabled) {
-  background: var(--pdf-gold-hover);
+  background: var(--pdf-btn-hover);
+  transform: translateY(-1px);
 }
 
 .pdfs-btn--success {
   background: var(--pdf-green);
-  color: #06180d;
-  box-shadow: 0 10px 28px rgba(0, 230, 118, 0.25);
+  color: #ffffff;
 }
 
 .pdfs-btn--success:hover:not(:disabled) {
-  filter: brightness(1.06);
+  background: var(--pdf-green-hover);
+  transform: translateY(-1px);
 }
 
 .pdfs-btn--secondary {
-  background: var(--pdf-surface-2);
-  color: #ffffff;
-  border: 1px solid var(--pdf-border-strong);
+  background: #ffffff;
+  color: var(--pdf-text);
+  border-color: var(--pdf-line-strong);
 }
 
 .pdfs-btn--secondary:hover:not(:disabled) {
-  border-color: var(--pdf-gold);
+  background: var(--pdf-surface);
+  border-color: var(--pdf-text);
 }
 
 .pdfs-btn--lg {
-  padding: 15px 26px;
-  font-size: 1.04rem;
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 0.96rem;
 }
 
 .pdfs-btn--block {
@@ -302,46 +365,81 @@ body.pdfs-body {
 
 /* ---------- Secciones ---------- */
 .pdfs-section {
-  padding: 34px 0;
+  padding: clamp(32px, 4.5vw, 56px) 0;
+}
+
+.pdfs-section--featured {
+  padding-bottom: clamp(20px, 3vw, 36px);
 }
 
 .pdfs-section-head {
-  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .pdfs-kicker {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--pdf-gold);
+  color: var(--pdf-muted);
   margin-bottom: 4px;
 }
 
 .pdfs-section-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
-  text-transform: uppercase;
-  line-height: 1;
-  color: #ffffff;
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--pdf-text);
 }
 
-/* ---------- Portada 3:4 ---------- */
+.pdfs-section-count {
+  font-size: 0.84rem;
+  color: var(--pdf-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- Portada 3:4 (libro real apoyado sobre fondo limpio) ---------- */
 .pdf-cover {
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 14px;
+  border-radius: 2px 6px 6px 2px;
   overflow: hidden;
-  background: #14141d;
-  border: 1px solid var(--pdf-border-strong);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  background: #1b1b22;
+  border: 1px solid rgba(20, 20, 24, 0.1);
+  box-shadow:
+    0 12px 24px -10px rgba(20, 20, 24, 0.22),
+    0 4px 10px -4px rgba(20, 20, 24, 0.1);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* Pliegue sutil de lomo de libro sobre la portada */
+.pdf-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.16) 0%,
+    rgba(255, 255, 255, 0.14) 2.5%,
+    rgba(0, 0, 0, 0.06) 5%,
+    rgba(255, 255, 255, 0) 9%
+  );
+  border-radius: inherit;
 }
 
 .pdf-cover.is-featured {
-  border-color: rgba(255, 200, 0, 0.45);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 200, 0, 0.14);
+  box-shadow:
+    0 18px 34px -12px rgba(20, 20, 24, 0.26),
+    0 6px 14px -4px rgba(20, 20, 24, 0.12);
 }
 
 .pdf-cover-img {
@@ -356,48 +454,65 @@ body.pdfs-body {
   width: 100%;
   height: 100%;
   display: flex;
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(255, 200, 0, 0.24) 0%, transparent 55%),
-    linear-gradient(160deg, #1a1b24 0%, #0d0d13 100%);
+  background: linear-gradient(155deg, #21212a 0%, #141418 100%);
 }
 
 .pdf-cover-spine {
-  width: 12px;
+  width: 7px;
   flex-shrink: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.45));
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--pdf-brand-accent);
 }
 
 .pdf-cover-inner {
   flex: 1;
-  padding: 20px 18px;
+  padding: 18px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .pdf-cover-kicker {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--pdf-gold);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .pdf-cover-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(1.35rem, 4.5vw, 2rem);
-  line-height: 0.98;
-  text-transform: uppercase;
+  font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
   color: #ffffff;
   word-break: break-word;
 }
 
+.pdf-cover--card .pdf-cover-inner {
+  padding: 14px 12px;
+}
+
+.pdf-cover--card .pdf-cover-title {
+  font-size: clamp(0.84rem, 1.5vw, 1.05rem);
+}
+
+.pdf-cover--thumb {
+  border-radius: 2px 3px 3px 2px;
+  box-shadow: 0 4px 10px -4px rgba(20, 20, 24, 0.22);
+}
+
+.pdf-cover--thumb .pdf-cover-spine {
+  width: 3px;
+}
+
 .pdf-cover--thumb .pdf-cover-inner {
-  padding: 8px;
+  padding: 6px;
 }
 
 .pdf-cover--thumb .pdf-cover-title {
-  font-size: 0.72rem;
+  font-size: 0.56rem;
+  line-height: 1.15;
 }
 
 .pdf-cover--thumb .pdf-cover-kicker,
@@ -409,182 +524,206 @@ body.pdfs-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .pdf-cover-tag {
-  font-size: 0.68rem;
-  letter-spacing: 0.09em;
-  color: var(--pdf-muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
   font-weight: 600;
+  text-transform: uppercase;
 }
 
 .pdf-cover-format {
   font-family: 'Fira Code', monospace;
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   font-weight: 600;
-  background: var(--pdf-gold);
-  color: #09090c;
-  padding: 2px 7px;
-  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #141418;
+  padding: 2px 5px;
+  border-radius: 2px;
 }
 
-/* ---------- Tarjeta Destacada ---------- */
+/* ---------- Libro Destacado ---------- */
 .pdfs-featured-card {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
-  padding: 20px;
-  border-radius: 20px;
-  background:
-    radial-gradient(90% 80% at 100% 0%, rgba(255, 200, 0, 0.09) 0%, transparent 60%),
-    var(--pdf-surface);
-  border: 1px solid rgba(255, 200, 0, 0.28);
+  background: var(--pdf-bg);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
+  overflow: hidden;
 }
 
-.pdfs-featured-cover-link {
-  display: block;
-  max-width: 280px;
+.pdfs-featured-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 44px);
+  background: var(--pdf-stage);
+  border-bottom: 1px solid var(--pdf-line);
+}
+
+.pdfs-featured-cover-wrap {
   width: 100%;
-  margin: 0 auto;
+  max-width: 240px;
+}
+
+.pdfs-featured-stage:hover .pdf-cover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 22px 38px -12px rgba(20, 20, 24, 0.3),
+    0 8px 16px -6px rgba(20, 20, 24, 0.14);
 }
 
 .pdfs-featured-body {
+  padding: clamp(22px, 3.5vw, 38px);
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 14px;
 }
 
 .pdfs-badges-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
 .pdfs-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--pdf-border-strong);
-  color: #d6d7e0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-line);
+  color: var(--pdf-secondary);
 }
 
-.pdfs-badge--gold {
-  background: var(--pdf-gold);
-  color: #09090c;
-  border-color: var(--pdf-gold);
-}
-
-.pdfs-featured-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(1.9rem, 6.5vw, 2.85rem);
-  line-height: 0.98;
-  text-transform: uppercase;
+.pdfs-badge--accent {
+  background: #141418;
+  border-color: #141418;
   color: #ffffff;
 }
 
+.pdfs-featured-title {
+  font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--pdf-text);
+}
+
 .pdfs-featured-title a:hover {
-  color: var(--pdf-gold);
+  color: var(--pdf-secondary);
 }
 
 .pdfs-featured-desc {
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: #d0d1dc;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--pdf-secondary);
+  max-width: 58ch;
 }
 
 .pdfs-featured-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  padding: 2px 0;
 }
 
 .pdfs-featured-list li {
   position: relative;
-  padding-left: 22px;
-  font-size: 0.94rem;
-  color: #e4e5ee;
-  line-height: 1.4;
+  padding-left: 18px;
+  font-size: 0.9rem;
+  color: var(--pdf-text);
+  line-height: 1.45;
 }
 
 .pdfs-featured-list li::before {
-  content: '✓';
+  content: '';
   position: absolute;
   left: 0;
-  color: var(--pdf-green);
-  font-weight: 800;
+  top: 0.56em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pdf-brand-accent);
 }
 
 .pdfs-featured-cta-bar {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--pdf-border);
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pdf-line);
 }
 
 .pdfs-price-block {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .pdfs-price-label {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--pdf-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .pdfs-price-value {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 2rem;
+  font-size: clamp(1.65rem, 3vw, 2.05rem);
   font-weight: 800;
-  color: #ffffff;
+  letter-spacing: -0.02em;
+  color: var(--pdf-text);
   line-height: 1.05;
 }
 
 .pdfs-price-value--xl {
-  font-size: clamp(2.1rem, 8vw, 2.75rem);
+  font-size: clamp(1.85rem, 4vw, 2.35rem);
 }
 
 .pdfs-price-currency {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--pdf-gold);
+  letter-spacing: 0.04em;
+  color: var(--pdf-muted);
 }
 
 .pdfs-micro-trust {
   font-size: 0.82rem;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--pdf-muted);
+  max-width: 56ch;
 }
 
-/* ---------- Grilla de PDFs ---------- */
+/* ---------- Grilla de catálogo tipo Tiendanube ---------- */
 .pdfs-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 16px;
 }
 
 .pdfs-card {
-  border-radius: 16px;
-  background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border);
+  background: var(--pdf-bg);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
   overflow: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .pdfs-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 200, 0, 0.42);
+  border-color: var(--pdf-line-strong);
+  box-shadow: 0 8px 24px -12px rgba(20, 20, 24, 0.12);
 }
 
 .pdfs-card-link {
@@ -594,7 +733,24 @@ body.pdfs-body {
 }
 
 .pdfs-card-media {
-  padding: 16px 16px 0;
+  background: var(--pdf-stage);
+  padding: 22px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--pdf-line);
+}
+
+.pdfs-card-book {
+  width: 68%;
+  max-width: 176px;
+}
+
+.pdfs-card:hover .pdf-cover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 16px 28px -10px rgba(20, 20, 24, 0.26),
+    0 6px 12px -4px rgba(20, 20, 24, 0.12);
 }
 
 .pdfs-card-body {
@@ -602,23 +758,27 @@ body.pdfs-body {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pdfs-card-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: 1.55rem;
-  line-height: 1.02;
-  text-transform: uppercase;
-  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--pdf-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .pdfs-card-desc {
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   line-height: 1.5;
-  color: var(--pdf-muted);
+  color: var(--pdf-secondary);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   flex: 1;
@@ -627,40 +787,54 @@ body.pdfs-body {
 .pdfs-card-footer {
   margin-top: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--pdf-border);
+  border-top: 1px solid var(--pdf-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .pdfs-card-price {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-size: 1.35rem;
+  font-size: 1.12rem;
   font-weight: 800;
-  color: #ffffff;
+  letter-spacing: -0.015em;
+  color: var(--pdf-text);
 }
 
 .pdfs-card-price small {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  color: var(--pdf-gold);
+  color: var(--pdf-muted);
 }
 
 .pdfs-card-cta {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--pdf-gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pdf-text);
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-line);
+  padding: 6px 11px;
+  border-radius: var(--pdf-radius-sm);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* ---------- Banner inferior opcional ---------- */
+.pdfs-card:hover .pdfs-card-cta {
+  background: var(--pdf-btn);
+  border-color: var(--pdf-btn);
+  color: #ffffff;
+}
+
+/* ---------- Banner inferior opcional (editable por MCP) ---------- */
 .pdfs-footer-banner {
-  padding: 28px 22px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #191923 0%, #121218 100%);
-  border: 1px solid var(--pdf-border-strong);
+  padding: clamp(24px, 3.5vw, 38px);
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -668,20 +842,24 @@ body.pdfs-body {
 }
 
 .pdfs-footer-banner h2 {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
-  text-transform: uppercase;
-  line-height: 1;
+  font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--pdf-text);
 }
 
 .pdfs-footer-banner p {
-  color: var(--pdf-muted);
-  max-width: 56ch;
+  color: var(--pdf-secondary);
+  max-width: 58ch;
+  line-height: 1.55;
+  font-size: 0.95rem;
 }
 
 /* ---------- FAQ / Confianza ---------- */
 .pdfs-faq-section {
-  border-top: 1px solid var(--pdf-border);
+  background: var(--pdf-surface);
+  border-top: 1px solid var(--pdf-line);
 }
 
 .pdfs-faq-grid {
@@ -691,32 +869,33 @@ body.pdfs-body {
 }
 
 .pdfs-faq-item {
-  padding: 18px;
-  border-radius: 14px;
-  background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border);
+  background: var(--pdf-bg);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
+  padding: 20px;
 }
 
 .pdfs-faq-item h3 {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  margin-bottom: 6px;
-  color: #ffffff;
+  line-height: 1.3;
+  margin-bottom: 8px;
+  color: var(--pdf-text);
 }
 
 .pdfs-faq-item p {
   font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--pdf-muted);
+  line-height: 1.58;
+  color: var(--pdf-secondary);
 }
 
-/* ---------- Página de detalle (/pdfs/:slug) ---------- */
+/* ---------- Ficha de producto (/pdfs/:slug) ---------- */
 .pdfs-store--detail {
-  padding-bottom: 84px;
+  padding-bottom: 80px;
 }
 
 .pdfs-detail-main {
-  padding: 28px 0 40px;
+  padding: clamp(24px, 4vw, 44px) 0 clamp(40px, 5vw, 64px);
 }
 
 .pdfs-detail-layout {
@@ -729,32 +908,46 @@ body.pdfs-body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 340px;
   width: 100%;
-  margin: 0 auto;
+}
+
+.pdfs-detail-stage {
+  background: var(--pdf-stage);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
+  padding: clamp(28px, 4vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdfs-detail-cover-wrap {
+  width: 100%;
+  max-width: 260px;
 }
 
 .pdfs-detail-specs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
   background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
 }
 
 .pdfs-detail-specs span {
   display: block;
   font-size: 0.72rem;
+  font-weight: 600;
   color: var(--pdf-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  margin-bottom: 3px;
 }
 
 .pdfs-detail-specs strong {
   font-size: 0.88rem;
-  color: #ffffff;
+  font-weight: 600;
+  color: var(--pdf-text);
 }
 
 .pdfs-detail-info {
@@ -764,49 +957,60 @@ body.pdfs-body {
 }
 
 .pdfs-detail-title {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(2.1rem, 8vw, 3.3rem);
-  line-height: 0.96;
-  text-transform: uppercase;
-  color: #ffffff;
+  font-size: clamp(1.55rem, 3.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--pdf-text);
 }
 
 .pdfs-detail-lead {
-  font-size: 1.06rem;
-  line-height: 1.55;
-  color: #d6d7e2;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--pdf-secondary);
+  max-width: 58ch;
 }
 
 .pdfs-detail-price-box {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: var(--pdf-surface);
-  border: 1px solid rgba(255, 200, 0, 0.28);
+  padding: 16px 0;
+  border-top: 1px solid var(--pdf-line);
+  border-bottom: 1px solid var(--pdf-line);
 }
 
 .pdfs-mp-chip {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #8ad8ff;
-  background: rgba(0, 158, 227, 0.14);
-  border: 1px solid rgba(0, 158, 227, 0.35);
-  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pdf-green);
+  background: var(--pdf-green-soft);
+  border: 1px solid var(--pdf-green-border);
+  padding: 5px 10px;
   border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdfs-mp-chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pdf-green);
 }
 
 .pdfs-buy-box {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px;
-  border-radius: 16px;
+  padding: 20px;
   background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border-strong);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
 }
 
 .pdfs-form-row {
@@ -818,39 +1022,44 @@ body.pdfs-body {
 .pdfs-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .pdfs-field span {
-  font-size: 0.82rem;
-  color: #d0d1dc;
+  font-size: 0.8rem;
+  color: var(--pdf-secondary);
   font-weight: 500;
 }
 
 .pdfs-field input {
   width: 100%;
-  background: #0b0b10;
-  border: 1px solid var(--pdf-border-strong);
-  border-radius: 10px;
-  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid var(--pdf-line-strong);
+  border-radius: var(--pdf-radius-sm);
+  padding: 11px 13px;
   font-family: inherit;
-  font-size: 0.98rem;
-  color: #ffffff;
+  font-size: 0.94rem;
+  color: var(--pdf-text);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pdfs-field input::placeholder {
+  color: #9a9aa6;
 }
 
 .pdfs-field input:focus {
-  border-color: var(--pdf-gold);
+  border-color: var(--pdf-text);
+  box-shadow: 0 0 0 3px rgba(20, 20, 24, 0.06);
 }
 
 .pdfs-error-alert {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: rgba(255, 77, 79, 0.12);
-  border: 1px solid rgba(255, 77, 79, 0.4);
-  color: #ffb8b9;
-  font-size: 0.9rem;
+  padding: 11px 14px;
+  border: 1px solid var(--pdf-error-border);
+  border-radius: var(--pdf-radius-sm);
+  background: var(--pdf-error-soft);
+  color: var(--pdf-error-text);
+  font-size: 0.88rem;
   line-height: 1.45;
 }
 
@@ -859,8 +1068,9 @@ body.pdfs-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.84rem;
-  color: var(--pdf-muted);
+  font-size: 0.82rem;
+  color: var(--pdf-secondary);
+  padding-top: 4px;
 }
 
 .pdfs-buy-guarantees li {
@@ -869,39 +1079,42 @@ body.pdfs-body {
 }
 
 .pdfs-buy-guarantees li::before {
-  content: '•';
+  content: '✓';
   position: absolute;
-  left: 4px;
+  left: 0;
+  top: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--pdf-green);
-  font-weight: 900;
 }
 
 .pdfs-detail-description {
-  padding-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--pdf-line);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .pdfs-detail-description h2 {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: 1.6rem;
-  text-transform: uppercase;
-  color: #ffffff;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pdf-text);
 }
 
 .pdfs-rich-desc {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   line-height: 1.65;
-  color: #d7d8e2;
+  color: var(--pdf-secondary);
 }
 
 .pdfs-rich-heading {
   font-weight: 700;
-  color: #ffffff;
+  color: var(--pdf-text);
   margin-bottom: 6px;
 }
 
@@ -914,18 +1127,22 @@ body.pdfs-body {
 
 .pdfs-rich-list li {
   position: relative;
-  padding-left: 22px;
+  padding-left: 18px;
+  color: var(--pdf-text);
 }
 
 .pdfs-rich-list li::before {
-  content: '✓';
+  content: '';
   position: absolute;
   left: 0;
-  color: var(--pdf-gold);
-  font-weight: 800;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pdf-brand-accent);
 }
 
-/* Barra fija inferior en mobile */
+/* Barra fija blanca en mobile */
 .pdfs-mobile-sticky {
   position: fixed;
   left: 0;
@@ -935,86 +1152,122 @@ body.pdfs-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(12, 12, 16, 0.94);
-  backdrop-filter: blur(14px);
-  border-top: 1px solid var(--pdf-border-strong);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--pdf-line);
+  box-shadow: 0 -4px 16px rgba(20, 20, 24, 0.06);
 }
 
 .pdfs-mobile-sticky-price {
   display: flex;
   flex-direction: column;
+  font-variant-numeric: tabular-nums;
 }
 
 .pdfs-mobile-sticky-price small {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 600;
   color: var(--pdf-muted);
-  text-transform: uppercase;
 }
 
 .pdfs-mobile-sticky-price strong {
-  font-size: 1.15rem;
-  color: #ffffff;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--pdf-text);
 }
 
-/* ---------- Página de estado de compra (/pdfs/compra/:orderId) ---------- */
+/* ---------- Comprobante de compra (/pdfs/compra/:orderId) ---------- */
 .pdfs-status-main {
-  padding: 36px 0 54px;
+  padding: clamp(28px, 5vw, 56px) 0;
 }
 
 .pdfs-status-card {
-  max-width: 560px;
+  max-width: 540px;
   margin: 0 auto;
-  padding: 28px 22px;
-  border-radius: 20px;
-  background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border-strong);
+  padding: clamp(24px, 4vw, 36px);
+  background: #ffffff;
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
+  box-shadow: 0 6px 24px -10px rgba(20, 20, 24, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   gap: 16px;
 }
 
+.pdfs-receipt-head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pdf-line);
+}
+
+.pdfs-receipt-code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--pdf-muted);
+}
+
 .pdfs-status-card h1 {
-  font-family: var(--font-heading, 'Barlow Condensed', sans-serif);
-  font-size: clamp(1.9rem, 7vw, 2.6rem);
-  text-transform: uppercase;
-  line-height: 1;
+  font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--pdf-text);
 }
 
 .pdfs-status-sub {
-  font-size: 0.98rem;
-  line-height: 1.55;
-  color: var(--pdf-muted);
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--pdf-secondary);
+}
+
+.pdfs-status-sub strong {
+  color: var(--pdf-text);
+}
+
+.pdfs-status-sub code {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.86em;
+  background: var(--pdf-surface);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--pdf-text);
 }
 
 .pdfs-status-pill {
   font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
 }
 
 .pdfs-status-pill.is-success {
-  background: rgba(0, 230, 118, 0.16);
+  background: var(--pdf-green-soft);
   color: var(--pdf-green);
-  border: 1px solid rgba(0, 230, 118, 0.4);
+  border: 1px solid var(--pdf-green-border);
 }
 
 .pdfs-status-pill.is-warn {
-  background: rgba(255, 200, 0, 0.14);
-  color: var(--pdf-gold);
-  border: 1px solid rgba(255, 200, 0, 0.35);
+  background: var(--pdf-warn-soft);
+  color: var(--pdf-warn-text);
+  border: 1px solid var(--pdf-warn-border);
 }
 
 .pdfs-status-pill.is-error {
-  background: rgba(255, 77, 79, 0.14);
-  color: #ff8e90;
-  border: 1px solid rgba(255, 77, 79, 0.4);
+  background: var(--pdf-error-soft);
+  color: var(--pdf-error-text);
+  border: 1px solid var(--pdf-error-border);
 }
 
 .pdfs-status-product {
@@ -1023,14 +1276,14 @@ body.pdfs-body {
   align-items: center;
   gap: 14px;
   text-align: left;
-  padding: 12px;
-  border-radius: 14px;
-  background: #0c0c11;
-  border: 1px solid var(--pdf-border);
+  padding: 14px;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius-sm);
 }
 
 .pdfs-status-thumb {
-  width: 58px;
+  width: 52px;
   flex-shrink: 0;
 }
 
@@ -1042,13 +1295,14 @@ body.pdfs-body {
 }
 
 .pdfs-status-meta strong {
-  font-size: 0.98rem;
-  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--pdf-text);
 }
 
 .pdfs-status-meta span {
   font-size: 0.8rem;
-  color: var(--pdf-muted);
+  color: var(--pdf-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1056,30 +1310,33 @@ body.pdfs-body {
 
 .pdfs-expiry-box {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--pdf-border);
-  font-size: 0.85rem;
-  color: #d6d7e0;
+  padding: 13px 15px;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius-sm);
+  font-size: 0.84rem;
+  color: var(--pdf-secondary);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+.pdfs-expiry-box strong {
+  color: var(--pdf-text);
+}
+
 .pdfs-status-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
 }
 
 .pdfs-spinner {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 200, 0, 0.22);
-  border-top-color: var(--pdf-gold);
+  border: 3px solid var(--pdf-line);
+  border-top-color: var(--pdf-text);
   animation: pdfs-spin 0.85s linear infinite;
 }
 
@@ -1091,34 +1348,41 @@ body.pdfs-body {
 
 /* ---------- Estados / Skeletons ---------- */
 .pdfs-state-box {
-  padding: 32px 20px;
-  border-radius: 16px;
+  padding: 32px 24px;
   background: var(--pdf-surface);
-  border: 1px solid var(--pdf-border);
-  text-align: center;
+  border: 1px solid var(--pdf-line);
+  border-radius: var(--pdf-radius);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pdfs-state-box h1,
+.pdfs-state-box h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--pdf-text);
 }
 
 .pdfs-state-box p {
-  color: var(--pdf-muted);
+  color: var(--pdf-secondary);
+  font-size: 0.94rem;
 }
 
 .pdfs-skeleton-featured {
-  height: 340px;
-  border-radius: 20px;
-  background: linear-gradient(90deg, #121218 25%, #1a1a24 50%, #121218 75%);
+  height: 320px;
+  border-radius: var(--pdf-radius);
+  background: linear-gradient(90deg, #f3f3f0 25%, #eaeae5 50%, #f3f3f0 75%);
   background-size: 200% 100%;
   animation: pdfs-shimmer 1.4s infinite;
   margin-bottom: 24px;
 }
 
 .pdfs-skeleton-card {
-  height: 380px;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #121218 25%, #1a1a24 50%, #121218 75%);
+  height: 340px;
+  border-radius: var(--pdf-radius);
+  background: linear-gradient(90deg, #f3f3f0 25%, #eaeae5 50%, #f3f3f0 75%);
   background-size: 200% 100%;
   animation: pdfs-shimmer 1.4s infinite;
 }
@@ -1134,7 +1398,8 @@ body.pdfs-body {
 
 /* ---------- Footer minimalista ---------- */
 .pdfs-footer {
-  border-top: 1px solid var(--pdf-border);
+  background: #ffffff;
+  border-top: 1px solid var(--pdf-line);
   padding: 22px 0;
   font-size: 0.84rem;
   color: var(--pdf-muted);
@@ -1151,12 +1416,12 @@ body.pdfs-body {
 .pdfs-footer-links {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .pdfs-footer-links a:hover,
 .pdfs-link-btn:hover {
-  color: #ffffff;
+  color: var(--pdf-text);
 }
 
 .pdfs-link-btn {
@@ -1169,21 +1434,55 @@ body.pdfs-body {
 }
 
 /* ==========================================================================
-   BREAKPOINTS (Tablet y Desktop)
+   BREAKPOINTS (Mobile cómodo, Tablet y Desktop)
    ========================================================================== */
-@media (min-width: 640px) {
-  .pdfs-wrap {
-    padding: 0 28px;
-  }
-
+@media (min-width: 460px) {
   .pdfs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .pdfs-topbar-pill {
+    font-size: 0.72rem;
+  }
+
+  .pdfs-card-media {
+    padding: 16px 12px;
+  }
+
+  .pdfs-card-body {
+    padding: 12px;
+  }
+
+  .pdfs-card-title {
+    font-size: 0.92rem;
+  }
+
+  .pdfs-card-desc {
+    font-size: 0.8rem;
+  }
+
+  .pdfs-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .pdfs-card-cta {
+    text-align: center;
+  }
+}
+
+@media (min-width: 640px) {
+  .pdfs-grid {
+    gap: 20px;
   }
 
   .pdfs-featured-cta-bar {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
   }
 
@@ -1193,37 +1492,28 @@ body.pdfs-body {
 
   .pdfs-faq-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
-@media (min-width: 900px) {
-  .pdfs-hero {
-    padding: 54px 0 42px;
-  }
-
-  .pdfs-hero-actions {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-
+@media (min-width: 880px) {
   .pdfs-featured-card {
-    grid-template-columns: 290px minmax(0, 1fr);
-    gap: 36px;
-    padding: 32px;
-    align-items: center;
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: stretch;
   }
 
-  .pdfs-featured-cover-link {
-    max-width: none;
+  .pdfs-featured-stage {
+    border-bottom: 0;
+    border-right: 1px solid var(--pdf-line);
   }
 
   .pdfs-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
 
   .pdfs-detail-layout {
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 380px minmax(0, 1fr);
     gap: 44px;
     align-items: start;
   }
@@ -1231,7 +1521,6 @@ body.pdfs-body {
   .pdfs-detail-media {
     position: sticky;
     top: 84px;
-    max-width: none;
   }
 
   .pdfs-store--detail {
@@ -1243,14 +1532,16 @@ body.pdfs-body {
   }
 }
 
+@media (min-width: 1180px) {
+  .pdfs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pdfs-spinner,
   .pdfs-skeleton-featured,
   .pdfs-skeleton-card {
     animation: none;
-  }
-  .pdfs-card,
-  .pdfs-btn {
-    transition: none;
   }
 }

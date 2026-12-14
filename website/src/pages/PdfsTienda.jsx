@@ -16,7 +16,7 @@ function extraerPuntos(descripcion = '', max = 3) {
 }
 
 export default function PdfsTienda() {
-  useNoIndex('Guías y Manuales en PDF | Guillermo Ramírez');
+  useNoIndex('Catálogo de Manuales en PDF | Guillermo Ramírez');
 
   const [banners, setBanners] = useState({});
   const [productos, setProductos] = useState([]);
@@ -76,8 +76,10 @@ export default function PdfsTienda() {
 
       <header className="pdfs-topbar">
         <div className="pdfs-wrap pdfs-topbar-inner">
-          <span className="pdfs-brand">GUILLERMO RAMÍREZ</span>
-          <span className="pdfs-topbar-pill">BIBLIOTECA DIGITAL · PDF</span>
+          <Link to="/pdfs" className="pdfs-brand">
+            GUILLERMO RAMÍREZ
+          </Link>
+          <span className="pdfs-topbar-pill">Catálogo de manuales en PDF</span>
         </div>
       </header>
 
@@ -91,7 +93,7 @@ export default function PdfsTienda() {
       )}
 
       <main>
-        {/* Banner principal editable por MCP */}
+        {/* Encabezado de catálogo compacto y claro (editable por MCP) */}
         <section
           className={`pdfs-hero${hero?.imagen_url ? ' has-bg-image' : ''}`}
           style={hero?.imagen_url ? { '--hero-bg-image': `url(${hero.imagen_url})` } : undefined}
@@ -99,7 +101,7 @@ export default function PdfsTienda() {
           <div className="pdfs-wrap pdfs-hero-inner">
             {hero?.badge && <span className="pdfs-eyebrow">{hero.badge}</span>}
             <h1 className="pdfs-hero-title">
-              {hero?.titulo || 'Manuales accionables para ordenar y escalar tu negocio'}
+              {hero?.titulo || 'Manuales accionables para diferentes tipos de actividades'}
             </h1>
             {hero?.subtitulo && <p className="pdfs-hero-sub">{hero.subtitulo}</p>}
 
@@ -128,7 +130,7 @@ export default function PdfsTienda() {
         {cargando && (
           <section className="pdfs-section">
             <div className="pdfs-wrap">
-              <div className="pdfs-skeleton-featured" aria-label="Cargando guías" />
+              <div className="pdfs-skeleton-featured" aria-label="Cargando manuales" />
               <div className="pdfs-grid">
                 <div className="pdfs-skeleton-card" />
                 <div className="pdfs-skeleton-card" />
@@ -142,7 +144,7 @@ export default function PdfsTienda() {
           <section className="pdfs-section">
             <div className="pdfs-wrap">
               <div className="pdfs-state-box" role="alert">
-                <h2>No pudimos cargar las guías</h2>
+                <h2>No pudimos cargar el catálogo</h2>
                 <p>{error}</p>
                 <button
                   type="button"
@@ -160,37 +162,41 @@ export default function PdfsTienda() {
           <section className="pdfs-section">
             <div className="pdfs-wrap">
               <div className="pdfs-state-box">
-                <h2>Todavía no hay guías publicadas</h2>
+                <h2>Todavía no hay manuales publicados</h2>
                 <p>Volvé pronto o revisá el link que recibiste.</p>
               </div>
             </div>
           </section>
         )}
 
-        {/* PDF Destacado primero */}
+        {/* Libro Destacado */}
         {!cargando && !error && destacado && (
           <section id="destacado" className="pdfs-section pdfs-section--featured">
             <div className="pdfs-wrap">
               <div className="pdfs-section-head">
-                <span className="pdfs-kicker">RECOMENDADO PARA ARRANCAR</span>
-                <h2 className="pdfs-section-title">Guía destacada</h2>
+                <div>
+                  <span className="pdfs-kicker">Recomendado</span>
+                  <h2 className="pdfs-section-title">Libro destacado</h2>
+                </div>
               </div>
 
               <article className="pdfs-featured-card">
-                <Link to={`/pdfs/${destacado.slug}`} className="pdfs-featured-cover-link">
-                  <PortadaPdf
-                    titulo={destacado.titulo}
-                    portadaUrl={destacado.portada_url}
-                    destacado
-                    priority
-                    size="featured"
-                  />
+                <Link to={`/pdfs/${destacado.slug}`} className="pdfs-featured-stage">
+                  <div className="pdfs-featured-cover-wrap">
+                    <PortadaPdf
+                      titulo={destacado.titulo}
+                      portadaUrl={destacado.portada_url}
+                      destacado
+                      priority
+                      size="featured"
+                    />
+                  </div>
                 </Link>
 
                 <div className="pdfs-featured-body">
                   <div className="pdfs-badges-row">
-                    <span className="pdfs-badge pdfs-badge--gold">DESTACADO</span>
-                    <span className="pdfs-badge">FORMATO PDF</span>
+                    <span className="pdfs-badge pdfs-badge--accent">Destacado</span>
+                    <span className="pdfs-badge">Formato PDF</span>
                     {formatTamanoPdf(destacado.archivo_tamano_bytes) && (
                       <span className="pdfs-badge">{formatTamanoPdf(destacado.archivo_tamano_bytes)}</span>
                     )}
@@ -222,7 +228,7 @@ export default function PdfsTienda() {
                     </div>
 
                     <Link to={`/pdfs/${destacado.slug}`} className="pdfs-btn pdfs-btn--primary pdfs-btn--lg">
-                      Ver guía y comprar →
+                      Ver libro y comprar
                     </Link>
                   </div>
 
@@ -235,13 +241,18 @@ export default function PdfsTienda() {
           </section>
         )}
 
-        {/* Grilla con el resto de los PDFs */}
+        {/* Grilla de catálogo tipo Tiendanube */}
         {!cargando && !error && resto.length > 0 && (
           <section id="catalogo" className="pdfs-section">
             <div className="pdfs-wrap">
               <div className="pdfs-section-head">
-                <span className="pdfs-kicker">CATÁLOGO COMPLETO</span>
-                <h2 className="pdfs-section-title">Más guías en PDF</h2>
+                <div>
+                  <span className="pdfs-kicker">Catálogo</span>
+                  <h2 className="pdfs-section-title">Más manuales en PDF</h2>
+                </div>
+                <span className="pdfs-section-count">
+                  {resto.length} {resto.length === 1 ? 'título' : 'títulos'}
+                </span>
               </div>
 
               <div className="pdfs-grid">
@@ -249,7 +260,9 @@ export default function PdfsTienda() {
                   <article key={pdf.id} className="pdfs-card">
                     <Link to={`/pdfs/${pdf.slug}`} className="pdfs-card-link">
                       <div className="pdfs-card-media">
-                        <PortadaPdf titulo={pdf.titulo} portadaUrl={pdf.portada_url} size="card" />
+                        <div className="pdfs-card-book">
+                          <PortadaPdf titulo={pdf.titulo} portadaUrl={pdf.portada_url} size="card" />
+                        </div>
                       </div>
                       <div className="pdfs-card-body">
                         <h3 className="pdfs-card-title">{pdf.titulo}</h3>
@@ -261,7 +274,7 @@ export default function PdfsTienda() {
                             <span>{formatPrecioArs(pdf.precio_ars)}</span>
                             <small>ARS</small>
                           </div>
-                          <span className="pdfs-card-cta">Ver PDF →</span>
+                          <span className="pdfs-card-cta">Ver libro</span>
                         </div>
                       </div>
                     </Link>
@@ -296,9 +309,15 @@ export default function PdfsTienda() {
           </section>
         )}
 
-        {/* Bloque de confianza / preguntas frecuentes rápidas */}
+        {/* Bloque de confianza / preguntas frecuentes */}
         <section className="pdfs-section pdfs-faq-section">
           <div className="pdfs-wrap">
+            <div className="pdfs-section-head">
+              <div>
+                <span className="pdfs-kicker">Compra segura</span>
+                <h2 className="pdfs-section-title">Preguntas frecuentes</h2>
+              </div>
+            </div>
             <div className="pdfs-faq-grid">
               <div className="pdfs-faq-item">
                 <h3>¿Cómo recibo el PDF?</h3>

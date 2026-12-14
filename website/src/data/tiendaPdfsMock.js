@@ -17,11 +17,11 @@ export const MOCK_BANNERS = {
   },
   hero: {
     ubicacion: 'hero',
-    badge: 'GUÍAS PRÁCTICAS · EDICIÓN 2026',
-    titulo: 'Manuales accionables para ordenar y escalar tu negocio sin vueltas',
+    badge: 'CATÁLOGO EN PDF · EDICIÓN 2026',
+    titulo: 'Manuales accionables para diferentes tipos de actividades',
     subtitulo:
-      'Lo que aplicamos todos los días en empresas reales, bajado a guías en PDF listas para implementar hoy mismo.',
-    cta_texto: 'Ver guía destacada',
+      'Guías prácticas en PDF listas para descargar y aplicar hoy mismo, sin vueltas.',
+    cta_texto: 'Ver libro destacado',
     cta_url: '#destacado',
     imagen_url: null,
     activo: true,

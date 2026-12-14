@@ -72,7 +72,7 @@ export default function PdfDetalle() {
   const [comprando, setComprando] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
-  useNoIndex(producto ? `${producto.titulo} | Guías en PDF` : 'Guía en PDF | Guillermo Ramírez');
+  useNoIndex(producto ? `${producto.titulo} | Manuales en PDF` : 'Manual en PDF | Guillermo Ramírez');
 
   useEffect(() => {
     let alive = true;
@@ -155,9 +155,9 @@ export default function PdfDetalle() {
       <header className="pdfs-topbar">
         <div className="pdfs-wrap pdfs-topbar-inner">
           <Link to="/pdfs" className="pdfs-back-link">
-            ← Volver a todas las guías
+            ← Volver al catálogo
           </Link>
-          <span className="pdfs-topbar-pill">MERCADO PAGO SEGURO</span>
+          <span className="pdfs-topbar-pill">Pago seguro · Mercado Pago</span>
         </div>
       </header>
 
@@ -167,10 +167,10 @@ export default function PdfDetalle() {
 
           {!cargando && error && (
             <div className="pdfs-state-box" role="alert">
-              <h1>No encontramos esta guía</h1>
+              <h1>No encontramos este manual</h1>
               <p>{error}</p>
               <Link to="/pdfs" className="pdfs-btn pdfs-btn--primary">
-                Ver catálogo de guías
+                Ver catálogo completo
               </Link>
             </div>
           )}
@@ -178,13 +178,17 @@ export default function PdfDetalle() {
           {!cargando && !error && producto && (
             <div className="pdfs-detail-layout">
               <div className="pdfs-detail-media">
-                <PortadaPdf
-                  titulo={producto.titulo}
-                  portadaUrl={producto.portada_url}
-                  destacado={producto.destacado}
-                  priority
-                  size="detail"
-                />
+                <div className="pdfs-detail-stage">
+                  <div className="pdfs-detail-cover-wrap">
+                    <PortadaPdf
+                      titulo={producto.titulo}
+                      portadaUrl={producto.portada_url}
+                      destacado={producto.destacado}
+                      priority
+                      size="detail"
+                    />
+                  </div>
+                </div>
                 <div className="pdfs-detail-specs">
                   <div>
                     <span>Formato</span>
@@ -205,9 +209,9 @@ export default function PdfDetalle() {
 
               <div className="pdfs-detail-info">
                 <div className="pdfs-badges-row">
-                  {producto.destacado && <span className="pdfs-badge pdfs-badge--gold">DESTACADO</span>}
-                  <span className="pdfs-badge">DESCARGA INMEDIATA</span>
-                  <span className="pdfs-badge">PAGO ÚNICO</span>
+                  {producto.destacado && <span className="pdfs-badge pdfs-badge--accent">Destacado</span>}
+                  <span className="pdfs-badge">Descarga inmediata</span>
+                  <span className="pdfs-badge">Pago único</span>
                 </div>
 
                 <h1 className="pdfs-detail-title">{producto.titulo}</h1>
@@ -230,7 +234,7 @@ export default function PdfDetalle() {
                 <form id="form-compra-pdf" className="pdfs-buy-box" onSubmit={handleComprar}>
                   <div className="pdfs-form-row">
                     <label className="pdfs-field">
-                      <span>Tu email (opcional, recomendado para tu comprobante)</span>
+                      <span>Tu email (opcional, para tu comprobante)</span>
                       <input
                         type="email"
                         name="email"
@@ -278,7 +282,7 @@ export default function PdfDetalle() {
 
                 {producto.descripcion && (
                   <section className="pdfs-detail-description">
-                    <h2>Qué incluye esta guía</h2>
+                    <h2>Qué incluye este manual</h2>
                     <BloquesDescripcion texto={producto.descripcion} />
                   </section>
                 )}
@@ -288,7 +292,7 @@ export default function PdfDetalle() {
         </div>
       </main>
 
-      {/* Barra fija inferior en celular para comprar en 1 toque */}
+      {/* Barra fija inferior blanca en celular para comprar en 1 toque */}
       {!cargando && !error && producto && (
         <div className="pdfs-mobile-sticky" role="region" aria-label="Resumen de compra">
           <div className="pdfs-mobile-sticky-price">
@@ -310,7 +314,7 @@ export default function PdfDetalle() {
         <div className="pdfs-wrap pdfs-footer-inner">
           <span>© 2026 Guillermo Ramírez</span>
           <div className="pdfs-footer-links">
-            <Link to="/pdfs">Todas las guías</Link>
+            <Link to="/pdfs">Catálogo</Link>
             <Link to="/privacidad">Privacidad</Link>
           </div>
         </div>
