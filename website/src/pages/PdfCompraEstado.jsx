@@ -39,6 +39,23 @@ export default function PdfCompraEstado() {
       setCargando(false);
 
       if (data.estado === 'approved') {
+        try {
+          if (data.descarga_disponible) {
+            localStorage.setItem(
+              'gr_ultima_compra_pdf',
+              JSON.stringify({
+                orderId: data.order_id,
+                token,
+                titulo: data.producto?.titulo || 'Tu manual en PDF',
+                expiraEn: data.descarga_expira_en || null,
+              })
+            );
+          } else {
+            localStorage.removeItem('gr_ultima_compra_pdf');
+          }
+        } catch {
+          /* noop */
+        }
         rastrearEventoTienda('Purchase', {
           slug: data.producto?.slug,
           titulo: data.producto?.titulo,

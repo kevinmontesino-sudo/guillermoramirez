@@ -23,6 +23,22 @@ export default function PdfsTienda() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [demoPreview, setDemoPreview] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
+  const [compraGuardada, setCompraGuardada] = useState(() => {
+    try {
+      const raw = localStorage.getItem('gr_ultima_compra_pdf');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed?.orderId || !parsed?.token) return null;
+      if (parsed.expiraEn && Date.parse(parsed.expiraEn) <= Date.now()) {
+        localStorage.removeItem('gr_ultima_compra_pdf');
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     let alive = true;
@@ -47,13 +63,21 @@ export default function PdfsTienda() {
     };
   }, []);
 
-  const { destacado, resto } = useMemo(() => {
-    if (!productos.length) return { destacado: null, resto: [] };
+  const { destacado, resto, filtrados } = useMemo(() => {
+    if (!productos.length) return { destacado: null, resto: [], filtrados: [] };
     const idxDest = productos.findIndex((p) => p.destacado);
     const featured = idxDest >= 0 ? productos[idxDest] : productos[0];
     const others = productos.filter((p) => p.id !== featured.id);
-    return { destacado: featured, resto: others };
-  }, [productos]);
+    const q = busqueda.trim().toLowerCase();
+    const matched = q
+      ? productos.filter((p) =>
+          `${p.titulo || ''} ${p.descripcion_corta || ''} ${p.descripcion || ''}`
+            .toLowerCase()
+            .includes(q)
+        )
+      : others;
+    return { destacado: featured, resto: others, filtrados: matched };
+  }, [productos, busqueda]);
 
   const cinta = banners.cinta_superior?.activo ? banners.cinta_superior : null;
   const hero = banners.hero?.activo ? banners.hero : null;
@@ -83,6 +107,39 @@ export default function PdfsTienda() {
         </div>
       </header>
 
+      {compraGuardada && (
+        <div className="pdfs-wrap">
+          <div className="pdfs-resume-bar" role="status">
+            <span>
+              Tenés una descarga disponible: <strong>{compraGuardada.titulo || 'Tu manual en PDF'}</strong>
+            </span>
+            <div className="pdfs-resume-actions">
+              <Link
+                to={`/pdfs/compra/${compraGuardada.orderId}?t=${encodeURIComponent(compraGuardada.token)}`}
+                className="pdfs-btn pdfs-btn--success"
+              >
+                Ir a descargar →
+              </Link>
+              <button
+                type="button"
+                className="pdfs-resume-close"
+                aria-label="Cerrar aviso"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem('gr_ultima_compra_pdf');
+                  } catch {
+                    /* noop */
+                  }
+                  setCompraGuardada(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {demoPreview && (
         <div className="pdfs-wrap">
           <div className="pdfs-demo-banner" role="status">
@@ -106,7 +163,7 @@ export default function PdfsTienda() {
             {hero?.subtitulo && <p className="pdfs-hero-sub">{hero.subtitulo}</p>}
 
             <div className="pdfs-hero-actions">
-              {hero?.cta_texto && hero?.cta_url && (
+              {hero?.cta_texto && hero?.cta_url && (hero.cta_url !== '#destacado' || Boolean(destacado)) && (
                 hero.cta_url.startsWith('/') ? (
                   <Link to={hero.cta_url} className="pdfs-btn pdfs-btn--primary">
                     {hero.cta_texto}
@@ -169,8 +226,8 @@ export default function PdfsTienda() {
           </section>
         )}
 
-        {/* Libro Destacado */}
-        {!cargando && !error && destacado && (
+        {/* Libro Destacado (se oculta al buscar para mostrar resultados directos) */}
+        {!cargando && !error && destacado && !busqueda.trim() && (
           <section id="destacado" className="pdfs-section pdfs-section--featured">
             <div className="pdfs-wrap">
               <div className="pdfs-section-head">
@@ -242,45 +299,72 @@ export default function PdfsTienda() {
         )}
 
         {/* Grilla de catálogo tipo Tiendanube */}
-        {!cargando && !error && resto.length > 0 && (
+        {!cargando && !error && (resto.length > 0 || busqueda.trim().length > 0) && (
           <section id="catalogo" className="pdfs-section">
             <div className="pdfs-wrap">
               <div className="pdfs-section-head">
                 <div>
                   <span className="pdfs-kicker">Catálogo</span>
-                  <h2 className="pdfs-section-title">Más manuales en PDF</h2>
+                  <h2 className="pdfs-section-title">
+                    {busqueda.trim() ? 'Resultados de búsqueda' : 'Más manuales en PDF'}
+                  </h2>
                 </div>
-                <span className="pdfs-section-count">
-                  {resto.length} {resto.length === 1 ? 'título' : 'títulos'}
-                </span>
+                <div className="pdfs-catalog-tools">
+                  {productos.length >= 2 && (
+                    <input
+                      type="search"
+                      className="pdfs-search-input"
+                      placeholder="Buscar manual..."
+                      aria-label="Buscar manual en el catálogo"
+                      value={busqueda}
+                      onChange={(e) => setBusqueda(e.target.value)}
+                    />
+                  )}
+                  <span className="pdfs-section-count">
+                    {filtrados.length} {filtrados.length === 1 ? 'título' : 'títulos'}
+                  </span>
+                </div>
               </div>
 
-              <div className="pdfs-grid">
-                {resto.map((pdf) => (
-                  <article key={pdf.id} className="pdfs-card">
-                    <Link to={`/pdfs/${pdf.slug}`} className="pdfs-card-link">
-                      <div className="pdfs-card-media">
-                        <div className="pdfs-card-book">
-                          <PortadaPdf titulo={pdf.titulo} portadaUrl={pdf.portada_url} size="card" />
-                        </div>
-                      </div>
-                      <div className="pdfs-card-body">
-                        <h3 className="pdfs-card-title">{pdf.titulo}</h3>
-                        <p className="pdfs-card-desc">
-                          {pdf.descripcion_corta || pdf.descripcion}
-                        </p>
-                        <div className="pdfs-card-footer">
-                          <div className="pdfs-card-price">
-                            <span>{formatPrecioArs(pdf.precio_ars)}</span>
-                            <small>ARS</small>
+              {filtrados.length === 0 ? (
+                <div className="pdfs-state-box">
+                  <h3>No encontramos manuales con “{busqueda.trim()}”</h3>
+                  <button
+                    type="button"
+                    className="pdfs-btn pdfs-btn--secondary"
+                    onClick={() => setBusqueda('')}
+                  >
+                    Ver todos los manuales
+                  </button>
+                </div>
+              ) : (
+                <div className="pdfs-grid">
+                  {filtrados.map((pdf) => (
+                    <article key={pdf.id} className="pdfs-card">
+                      <Link to={`/pdfs/${pdf.slug}`} className="pdfs-card-link">
+                        <div className="pdfs-card-media">
+                          <div className="pdfs-card-book">
+                            <PortadaPdf titulo={pdf.titulo} portadaUrl={pdf.portada_url} size="card" />
                           </div>
-                          <span className="pdfs-card-cta">Ver libro</span>
                         </div>
-                      </div>
-                    </Link>
-                  </article>
-                ))}
-              </div>
+                        <div className="pdfs-card-body">
+                          <h3 className="pdfs-card-title">{pdf.titulo}</h3>
+                          <p className="pdfs-card-desc">
+                            {pdf.descripcion_corta || pdf.descripcion}
+                          </p>
+                          <div className="pdfs-card-footer">
+                            <div className="pdfs-card-price">
+                              <span>{formatPrecioArs(pdf.precio_ars)}</span>
+                              <small>ARS</small>
+                            </div>
+                            <span className="pdfs-card-cta">Ver libro →</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
