@@ -13,6 +13,10 @@
   padding: 2rem;
 }
 
+.admin-box--wide {
+  max-width: 1080px;
+}
+
 .admin-header {
   max-width: 720px;
   margin: 0 auto 2rem;
@@ -229,90 +233,232 @@
   vertical-align: middle;
 }
 
-.consultas-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+.consultas-tabla-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
-.consultas-lista li {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 1.2rem;
+.consultas-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.consultas-lista li.is-atendida {
+.consultas-tabla thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+  padding: 0 0.9rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+
+.consultas-tabla thead th:first-child {
+  padding-left: 0;
+}
+
+.consultas-tabla thead th:last-child {
+  padding-right: 0;
+}
+
+.consultas-tabla tbody td {
+  vertical-align: top;
+  padding: 1.05rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.consultas-tabla tbody td:first-child {
+  padding-left: 0;
+}
+
+.consultas-tabla tbody td:last-child {
+  padding-right: 0;
+}
+
+.consultas-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.consultas-tabla tbody tr.is-atendida {
   opacity: 0.5;
 }
 
-.consulta-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 0.9rem;
+.consulta-col-contacto {
+  min-width: 190px;
 }
 
-.consulta-head strong {
+.consulta-col-contacto strong {
+  display: block;
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .consulta-empresa {
+  display: block;
   color: #888;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  margin-top: 2px;
 }
 
 .consulta-mail {
   display: block;
   color: var(--color-accent);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-decoration: none;
-  margin-top: 2px;
+  margin-top: 4px;
+  word-break: break-word;
 }
 
 .consulta-mail:hover {
   text-decoration: underline;
 }
 
-.consulta-fecha {
-  font-size: 0.78rem;
-  color: #666;
-  white-space: nowrap;
-  flex-shrink: 0;
+.consulta-col-mensaje {
+  min-width: 240px;
 }
 
 .consulta-mensaje {
   color: #c5c5c5;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin: 0 0 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0;
   white-space: pre-wrap;
+}
+
+.consulta-col-campana {
+  min-width: 190px;
+}
+
+.consulta-origen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.consulta-campana-pill {
+  display: inline-block;
+  background: rgba(var(--color-accent-rgb), 0.12);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.35);
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.18rem 0.65rem;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consulta-campana-pill.is-directo {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #888;
+  font-weight: 500;
+}
+
+.consulta-origen-fuente {
+  font-size: 0.8rem;
+  color: #bbb;
+  word-break: break-word;
+}
+
+.consulta-origen-detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+  color: #777;
+  word-break: break-word;
+}
+
+.consulta-origen-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.consulta-origen-tag {
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: #999;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+}
+
+.consulta-col-fecha {
+  min-width: 170px;
+}
+
+.consulta-fecha {
+  display: block;
+  font-size: 0.78rem;
+  color: #777;
+  white-space: nowrap;
+  margin-bottom: 0.65rem;
 }
 
 .consulta-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.45rem;
 }
 
 .consulta-actions .admin-btn {
-  padding: 0.5rem 1.1rem;
-  font-size: 0.8rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.76rem;
   text-decoration: none;
   display: inline-block;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .admin-row {
     grid-template-columns: 1fr;
   }
 
-  .consulta-head {
-    flex-direction: column;
-    gap: 0.4rem;
+  .consultas-tabla thead {
+    display: none;
+  }
+
+  .consultas-tabla,
+  .consultas-tabla tbody,
+  .consultas-tabla tr,
+  .consultas-tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .consultas-tabla tbody tr {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .consultas-tabla tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .consultas-tabla tbody td {
+    border-bottom: none;
+    padding: 0.45rem 0;
+    min-width: 0;
+  }
+
+  .consultas-tabla tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #666;
+    margin-bottom: 0.25rem;
   }
 }
