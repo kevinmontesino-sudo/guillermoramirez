@@ -4,7 +4,7 @@ const MP_API_BASE = 'https://api.mercadopago.com';
 
 /**
  * Crea una preferencia de Mercado Pago Checkout Pro.
- * Nunca recibe el precio del cliente: usa siempre el precio leído desde Neon.
+ * Nunca recibe el precio del cliente: usa siempre el precio leído desde la base de datos.
  */
 export async function createCheckoutPreference({
   orderId,

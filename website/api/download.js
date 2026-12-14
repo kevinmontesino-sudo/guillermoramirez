@@ -9,11 +9,11 @@ import { createPresignedDownloadUrl } from './_lib/storage.js';
  *
  * Entrega privada de PDFs:
  * 1. Verifica la firma HMAC-SHA256 y la fecha de expiración del token.
- * 2. Verifica atómicamente en Neon que la orden esté `approved`, tenga `mp_payment_id`,
+ * 2. Verifica atómicamente en la base de datos que la orden esté `approved`, tenga `mp_payment_id`,
  *    el `jti` coincida, el link no haya vencido y no haya superado `descargas_max`.
  * 3. Incrementa `descargas_realizadas`.
- * 4. Genera una URL prefirmada efímera (60 s) del bucket PRIVADO en Cloudflare R2/S3
- *    con `Content-Disposition: attachment` y responde 302 con `Cache-Control: no-store`.
+ * 4. Genera una URL firmada efímera (60 s) del bucket PRIVADO en el almacenamiento
+ *    con descarga forzada y responde 302 con `Cache-Control: no-store`.
  */
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

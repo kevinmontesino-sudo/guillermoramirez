@@ -1,50 +1,21 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getStorageConfig, getDownloadConfig, isMockMode } from './env.js';
 import { sanitizeFilename } from './http.js';
+import { getSupabaseAdmin } from './supabaseAdmin.js';
 
 /**
- * Almacenamiento PRIVADO de PDFs con Cloudflare R2 (compatible con cualquier S3).
+ * Almacenamiento de PDFs y portadas sobre Supabase Storage.
  *
- * Elección de arquitectura:
- * - Bucket privado (R2_PRIVATE_BUCKET): bloqueado al público por defecto.
- *   Ningún PDF tiene URL pública permanente.
+ * Arquitectura:
+ * - Bucket privado (`PDF_PRIVATE_BUCKET`, por defecto `pdfs-privados`):
+ *   sin acceso público. Ningún PDF tiene URL pública permanente.
  * - Descargas: tras verificar pago aprobado y token HMAC en `/api/download`,
- *   se genera una URL prefirmada (GetObject) con expiración corta (60 s por defecto)
- *   y `Content-Disposition: attachment`. Así se evita también el límite de 4.5 MB
- *   de respuesta de Vercel Serverless Functions para PDFs pesados y R2 tiene $0 egress.
- * - Portadas (opcional): si se configura `R2_PUBLIC_BUCKET` + `R2_PUBLIC_BASE_URL`,
- *   el MCP puede subir portadas allí; si no, se puede pasar cualquier `portada_url` HTTPS.
+ *   se genera una URL firmada (`createSignedUrl`) con expiración corta (60 s por defecto)
+ *   y `download: <nombre>` para forzar descarga con el nombre correcto.
+ * - Subida de PDFs grandes: `createSignedUploadUrl` permite subir directo al bucket
+ *   privado evitando el límite de 4.5 MB de body de Vercel Serverless Functions.
+ * - Portadas: bucket público (`PDF_PUBLIC_BUCKET`, por defecto `portadas`) para
+ *   mostrar tapas en la tienda antes de comprar.
  */
-
-let cachedClient = null;
-let cachedKey = '';
-
-function getS3Client() {
-  const cfg = getStorageConfig();
-  if (!cfg.endpoint || !cfg.accessKeyId || !cfg.secretAccessKey) {
-    const err = new Error(
-      'Almacenamiento privado (R2/S3) no configurado. Faltan R2_ENDPOINT, R2_ACCESS_KEY_ID o R2_SECRET_ACCESS_KEY.'
-    );
-    err.statusCode = 503;
-    throw err;
-  }
-
-  const cacheKey = `${cfg.endpoint}|${cfg.region}|${cfg.accessKeyId}`;
-  if (cachedClient && cachedKey === cacheKey) return cachedClient;
-
-  cachedClient = new S3Client({
-    region: cfg.region || 'auto',
-    endpoint: cfg.endpoint,
-    forcePathStyle: true,
-    credentials: {
-      accessKeyId: cfg.accessKeyId,
-      secretAccessKey: cfg.secretAccessKey,
-    },
-  });
-  cachedKey = cacheKey;
-  return cachedClient;
-}
 
 export function buildPrivatePdfKey(slug, filename) {
   const safeName = sanitizeFilename(filename, slug);
@@ -68,51 +39,47 @@ export function assertPdfBuffer(buffer) {
 
 export async function uploadPrivatePdf({ key, buffer, filename }) {
   assertPdfBuffer(buffer);
+  const safeName = sanitizeFilename(filename);
 
   if (isMockMode()) {
     return {
       key,
       bytes: buffer.length,
-      filename: sanitizeFilename(filename),
+      filename: safeName,
       mock: true,
     };
   }
 
-  const cfg = getStorageConfig();
-  if (!cfg.privateBucket) {
-    const err = new Error('Falta configurar R2_PRIVATE_BUCKET.');
-    err.statusCode = 503;
+  const { privateBucket } = getStorageConfig();
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.storage.from(privateBucket).upload(key, buffer, {
+    contentType: 'application/pdf',
+    cacheControl: '0',
+    upsert: true,
+  });
+
+  if (error) {
+    const err = new Error(`No se pudo subir el PDF al almacenamiento: ${error.message}`);
+    err.statusCode = 502;
     throw err;
   }
-
-  const client = getS3Client();
-  await client.send(
-    new PutObjectCommand({
-      Bucket: cfg.privateBucket,
-      Key: key,
-      Body: buffer,
-      ContentType: 'application/pdf',
-      ContentDisposition: `attachment; filename="${sanitizeFilename(filename)}"`,
-      CacheControl: 'private, no-store',
-    })
-  );
 
   return {
     key,
     bytes: buffer.length,
-    filename: sanitizeFilename(filename),
+    filename: safeName,
     mock: false,
   };
 }
 
 /**
- * URL prefirmada PUT (15 min) para subir PDFs grandes (> 3 MB) directamente a R2
- * evitando el límite de 4.5 MB de body en Vercel Serverless Functions.
+ * URL firmada PUT para subir PDFs grandes (> 3 MB) directamente al almacenamiento
+ * privado evitando el límite de 4.5 MB de body en Vercel Serverless Functions.
  */
 export async function createPresignedUploadUrl({ key, expiresInSeconds = 900 }) {
   if (isMockMode()) {
     return {
-      upload_url: `https://mock-r2.invalid/upload/${encodeURIComponent(key)}?expires=${expiresInSeconds}`,
+      upload_url: `https://mock-storage.invalid/upload/${encodeURIComponent(key)}?expires=${expiresInSeconds}`,
       expires_in_seconds: expiresInSeconds,
       method: 'PUT',
       headers: { 'Content-Type': 'application/pdf' },
@@ -120,23 +87,24 @@ export async function createPresignedUploadUrl({ key, expiresInSeconds = 900 }) 
     };
   }
 
-  const cfg = getStorageConfig();
-  if (!cfg.privateBucket) {
-    const err = new Error('Falta configurar R2_PRIVATE_BUCKET.');
-    err.statusCode = 503;
+  const { privateBucket } = getStorageConfig();
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.storage
+    .from(privateBucket)
+    .createSignedUploadUrl(key, { upsert: true });
+
+  if (error || !data?.signedUrl) {
+    const err = new Error(
+      `No se pudo generar la URL firmada de subida en el almacenamiento: ${error?.message || 'sin respuesta'}`
+    );
+    err.statusCode = 502;
     throw err;
   }
 
-  const client = getS3Client();
-  const cmd = new PutObjectCommand({
-    Bucket: cfg.privateBucket,
-    Key: key,
-    ContentType: 'application/pdf',
-  });
-  const uploadUrl = await getSignedUrl(client, cmd, { expiresIn: expiresInSeconds });
-
   return {
-    upload_url: uploadUrl,
+    upload_url: data.signedUrl,
+    token: data.token,
+    path: data.path,
     expires_in_seconds: expiresInSeconds,
     method: 'PUT',
     headers: { 'Content-Type': 'application/pdf' },
@@ -145,7 +113,7 @@ export async function createPresignedUploadUrl({ key, expiresInSeconds = 900 }) 
 }
 
 /**
- * URL prefirmada GET de vida muy corta (60 s por defecto) para entregar el PDF
+ * URL firmada GET de vida muy corta (60 s por defecto) para entregar el PDF
  * privado únicamente después de validar pago aprobado + token firmado en /api/download.
  */
 export async function createPresignedDownloadUrl({ key, filename }) {
@@ -154,38 +122,35 @@ export async function createPresignedDownloadUrl({ key, filename }) {
 
   if (isMockMode()) {
     return {
-      url: `https://mock-r2.invalid/private-download/${encodeURIComponent(key)}?filename=${encodeURIComponent(safeName)}&expires=${presignedTtlSeconds}`,
+      url: `https://mock-storage.invalid/private-download/${encodeURIComponent(key)}?filename=${encodeURIComponent(safeName)}&expires=${presignedTtlSeconds}`,
       expires_in_seconds: presignedTtlSeconds,
       mock: true,
     };
   }
 
-  const cfg = getStorageConfig();
-  if (!cfg.privateBucket) {
-    const err = new Error('Falta configurar R2_PRIVATE_BUCKET.');
-    err.statusCode = 503;
+  const { privateBucket } = getStorageConfig();
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.storage
+    .from(privateBucket)
+    .createSignedUrl(key, presignedTtlSeconds, { download: safeName });
+
+  if (error || !data?.signedUrl) {
+    const err = new Error(
+      `No se pudo generar la URL firmada de descarga en el almacenamiento: ${error?.message || 'sin respuesta'}`
+    );
+    err.statusCode = 502;
     throw err;
   }
 
-  const client = getS3Client();
-  const cmd = new GetObjectCommand({
-    Bucket: cfg.privateBucket,
-    Key: key,
-    ResponseContentType: 'application/pdf',
-    ResponseContentDisposition: `attachment; filename="${safeName}"`,
-    ResponseCacheControl: 'private, no-store',
-  });
-
-  const url = await getSignedUrl(client, cmd, { expiresIn: presignedTtlSeconds });
   return {
-    url,
+    url: data.signedUrl,
     expires_in_seconds: presignedTtlSeconds,
     mock: false,
   };
 }
 
 /**
- * Subida opcional de imagen de portada al bucket público (si está configurado).
+ * Subida opcional de imagen de portada al bucket público (`portadas`).
  */
 export async function uploadPublicCover({ slug, buffer, contentType = 'image/webp' }) {
   const extMap = {
@@ -200,34 +165,29 @@ export async function uploadPublicCover({ slug, buffer, contentType = 'image/web
   if (isMockMode()) {
     return {
       key,
-      url: `https://mock-cdn.invalid/${key}`,
+      url: `https://mock-storage.invalid/${key}`,
       mock: true,
     };
   }
 
-  const cfg = getStorageConfig();
-  if (!cfg.publicBucket || !cfg.publicBaseUrl) {
-    const err = new Error(
-      'Para subir portadas por base64 configurá R2_PUBLIC_BUCKET y R2_PUBLIC_BASE_URL, o pasá directamente una portada_url HTTPS.'
-    );
-    err.statusCode = 503;
+  const { publicBucket } = getStorageConfig();
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.storage.from(publicBucket).upload(key, buffer, {
+    contentType,
+    cacheControl: '31536000',
+    upsert: true,
+  });
+
+  if (error) {
+    const err = new Error(`No se pudo subir la portada al almacenamiento: ${error.message}`);
+    err.statusCode = 502;
     throw err;
   }
 
-  const client = getS3Client();
-  await client.send(
-    new PutObjectCommand({
-      Bucket: cfg.publicBucket,
-      Key: key,
-      Body: buffer,
-      ContentType: contentType,
-      CacheControl: 'public, max-age=31536000, immutable',
-    })
-  );
-
+  const { data } = supabase.storage.from(publicBucket).getPublicUrl(key);
   return {
     key,
-    url: `${cfg.publicBaseUrl}/${key}`,
+    url: data.publicUrl,
     mock: false,
   };
 }

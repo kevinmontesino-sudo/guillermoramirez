@@ -8,7 +8,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * POST /api/checkout
- * Crea una orden en estado `pending` en Neon y genera una preferencia de
+ * Crea una orden en estado `pending` en la base de datos y genera una preferencia de
  * Mercado Pago Checkout Pro usando SIEMPRE el precio real de la base de datos.
  */
 export default async function handler(req, res) {

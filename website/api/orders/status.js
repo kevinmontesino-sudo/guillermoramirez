@@ -6,7 +6,7 @@ import { getQueryParam, isValidUuid, sendNoStoreJson } from '../_lib/http.js';
 /**
  * GET /api/orders/status?order_id=<uuid>&t=<orderAccessToken>
  *
- * Consulta el estado real de una orden en Neon.
+ * Consulta el estado real de una orden en la base de datos.
  * - Exige el token opaco `t` emitido al crear el checkout (`access_token_hash`).
  * - NUNCA confía en parámetros `status=approved` de la URL del navegador.
  * - Solo cuando la orden está `approved` por el webhook verificado (y no venció ni

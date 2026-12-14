@@ -48,7 +48,7 @@ export const MCP_TOOLS = [
   {
     name: 'subir_pdf',
     description:
-      'Crea un nuevo producto PDF (o actualiza un slug existente) y sube el archivo al bucket privado de R2/S3. Acepta el PDF en base64 (<= 3 MB), desde una URL HTTPS, o puede devolver una URL prefirmada PUT (15 min) para subir PDFs más grandes sin pasar por el límite de 4.5 MB de Vercel.',
+      'Crea un nuevo producto PDF (o actualiza un slug existente) y sube el archivo al almacenamiento privado. Acepta el PDF en base64 (<= 3 MB), desde una URL HTTPS, o puede devolver una URL prefirmada PUT para subir PDFs más grandes sin pasar por el límite de 4.5 MB de Vercel.',
     inputSchema: {
       type: 'object',
       required: ['titulo', 'precio_ars'],
@@ -76,7 +76,7 @@ export const MCP_TOOLS = [
         },
         portada_base64: {
           type: 'string',
-          description: 'Imagen de portada en base64 (requiere R2_PUBLIC_BUCKET y R2_PUBLIC_BASE_URL).',
+          description: 'Imagen de portada en base64 (se sube al bucket público de portadas en el almacenamiento).',
         },
         portada_content_type: {
           type: 'string',
@@ -98,7 +98,7 @@ export const MCP_TOOLS = [
         solo_generar_url_subida: {
           type: 'boolean',
           description:
-            'Si es true (para PDFs grandes > 3 MB), registra el producto y devuelve una URL prefirmada PUT de 15 minutos para subir el archivo directo a R2.',
+            'Si es true (para PDFs grandes > 3 MB), registra el producto y devuelve una URL prefirmada PUT para subir el archivo directo al almacenamiento privado.',
         },
         orden: { type: 'integer', description: 'Posición numérica en la grilla (menor aparece primero).' },
         destacado: { type: 'boolean', description: 'Si es true pasa a ser el PDF destacado principal.' },
@@ -215,7 +215,7 @@ export const MCP_TOOLS = [
   {
     name: 'listar_ventas',
     description:
-      'Lista las órdenes de compra registradas en Neon con resumen de facturación en ARS, descargas y atribución UTM para campañas de Meta.',
+      'Lista las órdenes de compra registradas en la base de datos con resumen de facturación en ARS, descargas y atribución UTM para campañas de Meta.',
     inputSchema: {
       type: 'object',
       properties: {

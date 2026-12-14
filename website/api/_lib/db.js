@@ -1,27 +1,27 @@
 import crypto from 'node:crypto';
-import { neon } from '@neondatabase/serverless';
-import { getDatabaseUrl, isMockMode } from './env.js';
+import { isMockMode } from './env.js';
+import { getSupabaseAdmin } from './supabaseAdmin.js';
 
 /**
- * Capa de datos sobre Neon Postgres (@neondatabase/serverless).
- * Incluye modo mock en memoria únicamente cuando TIENDA_MOCK_MODE=true
- * para pruebas locales sin credenciales reales.
+ * Capa de datos sobre Supabase Postgres (@supabase/supabase-js con Service Role).
+ * Las operaciones atómicas (consumo de descargas, aprobación/actualización desde
+ * webhooks, idempotencia de eventos y upserts condicionales) se ejecutan como
+ * funciones SQL RPC (plpgsql, SECURITY DEFINER) vía `supabase.rpc()`.
+ * Incluye modo mock en memoria únicamente cuando TIENDA_MOCK_MODE=true para
+ * pruebas locales sin credenciales reales.
  */
 
-let cachedSql = null;
-let cachedUrl = '';
+function unwrapSupabaseError(error, contextMessage) {
+  if (!error) return;
+  const err = new Error(error.message || contextMessage || 'Error en la base de datos.');
+  err.code = error.code;
+  err.statusCode = error.code === '23505' ? 409 : 500;
+  throw err;
+}
 
-function getSql() {
-  const url = getDatabaseUrl();
-  if (!url) {
-    const err = new Error('Base de datos Neon no configurada (falta DATABASE_URL).');
-    err.statusCode = 503;
-    throw err;
-  }
-  if (cachedSql && cachedUrl === url) return cachedSql;
-  cachedSql = neon(url);
-  cachedUrl = url;
-  return cachedSql;
+function firstRow(data) {
+  if (Array.isArray(data)) return data[0] || null;
+  return data || null;
 }
 
 // ---------------------------------------------------------------------------
@@ -124,29 +124,37 @@ export async function listActiveProducts() {
   if (isMockMode()) {
     return sortProducts(mockState.products.filter((p) => p.activo));
   }
-  const sql = getSql();
-  return sql`
-    SELECT id, titulo, slug, descripcion_corta, descripcion, precio_ars,
-           portada_url, archivo_nombre, archivo_tamano_bytes,
-           orden, destacado, activo, created_at, updated_at
-    FROM pdf_productos
-    WHERE activo = TRUE
-    ORDER BY destacado DESC, orden ASC, created_at DESC
-  `;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_productos')
+    .select(
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+    )
+    .eq('activo', true)
+    .order('destacado', { ascending: false })
+    .order('orden', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  unwrapSupabaseError(error, 'Error listando productos activos.');
+  return data || [];
 }
 
 export async function listAllProducts() {
   if (isMockMode()) {
     return sortProducts(mockState.products);
   }
-  const sql = getSql();
-  return sql`
-    SELECT id, titulo, slug, descripcion_corta, descripcion, precio_ars,
-           portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes,
-           orden, destacado, activo, created_at, updated_at
-    FROM pdf_productos
-    ORDER BY destacado DESC, orden ASC, created_at DESC
-  `;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_productos')
+    .select(
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+    )
+    .order('destacado', { ascending: false })
+    .order('orden', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  unwrapSupabaseError(error, 'Error listando productos.');
+  return data || [];
 }
 
 export async function getProductBySlug(slug, { onlyActive = true } = {}) {
@@ -155,25 +163,21 @@ export async function getProductBySlug(slug, { onlyActive = true } = {}) {
       mockState.products.find((p) => p.slug === slug && (!onlyActive || p.activo)) || null
     );
   }
-  const sql = getSql();
-  const rows = onlyActive
-    ? await sql`
-        SELECT id, titulo, slug, descripcion_corta, descripcion, precio_ars,
-               portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes,
-               orden, destacado, activo, created_at, updated_at
-        FROM pdf_productos
-        WHERE slug = ${slug} AND activo = TRUE
-        LIMIT 1
-      `
-    : await sql`
-        SELECT id, titulo, slug, descripcion_corta, descripcion, precio_ars,
-               portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes,
-               orden, destacado, activo, created_at, updated_at
-        FROM pdf_productos
-        WHERE slug = ${slug}
-        LIMIT 1
-      `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  let query = supabase
+    .from('pdf_productos')
+    .select(
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+    )
+    .eq('slug', slug);
+
+  if (onlyActive) {
+    query = query.eq('activo', true);
+  }
+
+  const { data, error } = await query.limit(1).maybeSingle();
+  unwrapSupabaseError(error, 'Error consultando producto por slug.');
+  return data || null;
 }
 
 export async function getProductByIdOrSlug({ id, slug }) {
@@ -182,11 +186,14 @@ export async function getProductByIdOrSlug({ id, slug }) {
       mockState.products.find((p) => (id && p.id === id) || (slug && p.slug === slug)) || null
     );
   }
-  const sql = getSql();
-  const rows = id
-    ? await sql`SELECT * FROM pdf_productos WHERE id = ${id} LIMIT 1`
-    : await sql`SELECT * FROM pdf_productos WHERE slug = ${slug} LIMIT 1`;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const query = id
+    ? supabase.from('pdf_productos').select('*').eq('id', id)
+    : supabase.from('pdf_productos').select('*').eq('slug', slug);
+
+  const { data, error } = await query.limit(1).maybeSingle();
+  unwrapSupabaseError(error, 'Error consultando producto.');
+  return data || null;
 }
 
 export async function upsertProduct({
@@ -249,37 +256,24 @@ export async function upsertProduct({
     return created;
   }
 
-  const sql = getSql();
-  if (destacado) {
-    await sql`UPDATE pdf_productos SET destacado = FALSE WHERE slug <> ${slug} AND destacado = TRUE`;
-  }
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.rpc('rpc_upsert_pdf_producto', {
+    p_titulo: titulo,
+    p_slug: slug,
+    p_descripcion_corta: descripcionCorta,
+    p_descripcion: descripcion,
+    p_precio_ars: precioArs,
+    p_portada_url: portadaUrl,
+    p_archivo_key: archivoKey,
+    p_archivo_nombre: archivoNombre,
+    p_archivo_tamano_bytes: archivoTamanoBytes,
+    p_orden: orden,
+    p_destacado: destacado,
+    p_activo: activo,
+  });
 
-  const rows = await sql`
-    INSERT INTO pdf_productos (
-      titulo, slug, descripcion_corta, descripcion, precio_ars,
-      portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes,
-      orden, destacado, activo
-    )
-    VALUES (
-      ${titulo}, ${slug}, ${descripcionCorta}, ${descripcion}, ${precioArs},
-      ${portadaUrl}, ${archivoKey}, ${archivoNombre}, ${archivoTamanoBytes},
-      ${orden}, ${destacado}, ${activo}
-    )
-    ON CONFLICT (slug) DO UPDATE SET
-      titulo = EXCLUDED.titulo,
-      descripcion_corta = EXCLUDED.descripcion_corta,
-      descripcion = EXCLUDED.descripcion,
-      precio_ars = EXCLUDED.precio_ars,
-      portada_url = COALESCE(EXCLUDED.portada_url, pdf_productos.portada_url),
-      archivo_key = EXCLUDED.archivo_key,
-      archivo_nombre = COALESCE(EXCLUDED.archivo_nombre, pdf_productos.archivo_nombre),
-      archivo_tamano_bytes = COALESCE(EXCLUDED.archivo_tamano_bytes, pdf_productos.archivo_tamano_bytes),
-      orden = EXCLUDED.orden,
-      destacado = EXCLUDED.destacado,
-      activo = EXCLUDED.activo
-    RETURNING *
-  `;
-  return rows[0];
+  unwrapSupabaseError(error, 'Error guardando producto PDF.');
+  return firstRow(data);
 }
 
 export async function updateProductFields(productId, patch) {
@@ -300,25 +294,34 @@ export async function updateProductFields(productId, patch) {
     return prod;
   }
 
-  const sql = getSql();
-  const hasPortada = Object.prototype.hasOwnProperty.call(patch, 'portada_url');
-  const rows = await sql`
-    UPDATE pdf_productos
-    SET
-      titulo = COALESCE(${patch.titulo ?? null}, titulo),
-      slug = COALESCE(${patch.slug ?? null}, slug),
-      descripcion_corta = COALESCE(${patch.descripcion_corta ?? null}, descripcion_corta),
-      descripcion = COALESCE(${patch.descripcion ?? null}, descripcion),
-      precio_ars = COALESCE(${patch.precio_ars ?? null}, precio_ars),
-      portada_url = CASE WHEN ${hasPortada} THEN ${patch.portada_url ?? null} ELSE portada_url END,
-      archivo_nombre = COALESCE(${patch.archivo_nombre ?? null}, archivo_nombre),
-      orden = COALESCE(${patch.orden ?? null}, orden),
-      destacado = COALESCE(${patch.destacado ?? null}, destacado),
-      activo = COALESCE(${patch.activo ?? null}, activo)
-    WHERE id = ${productId}
-    RETURNING *
-  `;
-  return rows[0] || null;
+  const updates = {};
+  if (patch.titulo !== undefined) updates.titulo = patch.titulo;
+  if (patch.slug !== undefined) updates.slug = patch.slug;
+  if (patch.descripcion_corta !== undefined) updates.descripcion_corta = patch.descripcion_corta;
+  if (patch.descripcion !== undefined) updates.descripcion = patch.descripcion;
+  if (patch.precio_ars !== undefined) updates.precio_ars = patch.precio_ars;
+  if (Object.prototype.hasOwnProperty.call(patch, 'portada_url')) {
+    updates.portada_url = patch.portada_url ?? null;
+  }
+  if (patch.archivo_nombre !== undefined) updates.archivo_nombre = patch.archivo_nombre;
+  if (patch.orden !== undefined) updates.orden = patch.orden;
+  if (patch.destacado !== undefined) updates.destacado = patch.destacado;
+  if (patch.activo !== undefined) updates.activo = patch.activo;
+
+  if (Object.keys(updates).length === 0) {
+    return getProductByIdOrSlug({ id: productId });
+  }
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_productos')
+    .update(updates)
+    .eq('id', productId)
+    .select('*')
+    .maybeSingle();
+
+  unwrapSupabaseError(error, 'Error actualizando producto PDF.');
+  return data || null;
 }
 
 export async function clearOtherFeatured(keepProductId) {
@@ -328,12 +331,14 @@ export async function clearOtherFeatured(keepProductId) {
     });
     return;
   }
-  const sql = getSql();
-  await sql`
-    UPDATE pdf_productos
-    SET destacado = FALSE
-    WHERE id <> ${keepProductId} AND destacado = TRUE
-  `;
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase
+    .from('pdf_productos')
+    .update({ destacado: false })
+    .neq('id', keepProductId)
+    .eq('destacado', true);
+
+  unwrapSupabaseError(error, 'Error limpiando productos destacados.');
 }
 
 // ---------------------------------------------------------------------------
@@ -344,10 +349,14 @@ export async function listBanners({ onlyActive = false } = {}) {
   if (isMockMode()) {
     return onlyActive ? mockState.banners.filter((b) => b.activo) : [...mockState.banners];
   }
-  const sql = getSql();
-  return onlyActive
-    ? sql`SELECT * FROM tienda_banners WHERE activo = TRUE ORDER BY ubicacion ASC`
-    : sql`SELECT * FROM tienda_banners ORDER BY ubicacion ASC`;
+  const supabase = getSupabaseAdmin();
+  let query = supabase.from('tienda_banners').select('*').order('ubicacion', { ascending: true });
+  if (onlyActive) {
+    query = query.eq('activo', true);
+  }
+  const { data, error } = await query;
+  unwrapSupabaseError(error, 'Error listando banners.');
+  return data || [];
 }
 
 export async function upsertBanner({
@@ -390,31 +399,22 @@ export async function upsertBanner({
     return banner;
   }
 
-  const sql = getSql();
+  const supabase = getSupabaseAdmin();
   const hasImagen = imagenUrl !== undefined;
-  const rows = await sql`
-    INSERT INTO tienda_banners (ubicacion, badge, titulo, subtitulo, cta_texto, cta_url, imagen_url, activo)
-    VALUES (
-      ${ubicacion},
-      ${badge ?? ''},
-      ${titulo ?? ''},
-      ${subtitulo ?? ''},
-      ${ctaTexto ?? ''},
-      ${ctaUrl ?? ''},
-      ${imagenUrl ?? null},
-      ${activo ?? true}
-    )
-    ON CONFLICT (ubicacion) DO UPDATE SET
-      badge = COALESCE(${badge ?? null}, tienda_banners.badge),
-      titulo = COALESCE(${titulo ?? null}, tienda_banners.titulo),
-      subtitulo = COALESCE(${subtitulo ?? null}, tienda_banners.subtitulo),
-      cta_texto = COALESCE(${ctaTexto ?? null}, tienda_banners.cta_texto),
-      cta_url = COALESCE(${ctaUrl ?? null}, tienda_banners.cta_url),
-      imagen_url = CASE WHEN ${hasImagen} THEN ${imagenUrl ?? null} ELSE tienda_banners.imagen_url END,
-      activo = COALESCE(${activo ?? null}, tienda_banners.activo)
-    RETURNING *
-  `;
-  return rows[0];
+  const { data, error } = await supabase.rpc('rpc_upsert_tienda_banner', {
+    p_ubicacion: ubicacion,
+    p_badge: badge ?? null,
+    p_titulo: titulo ?? null,
+    p_subtitulo: subtitulo ?? null,
+    p_cta_texto: ctaTexto ?? null,
+    p_cta_url: ctaUrl ?? null,
+    p_has_imagen: hasImagen,
+    p_imagen_url: imagenUrl ?? null,
+    p_activo: activo ?? null,
+  });
+
+  unwrapSupabaseError(error, 'Error guardando banner.');
+  return firstRow(data);
 }
 
 // ---------------------------------------------------------------------------
@@ -467,23 +467,31 @@ export async function createOrder({
     return order;
   }
 
-  const sql = getSql();
-  const rows = await sql`
-    INSERT INTO pdf_ordenes (
-      producto_id, producto_titulo, producto_slug, monto_ars, moneda,
-      comprador_email, comprador_nombre, estado, access_token_hash, descargas_max,
-      utm_source, utm_medium, utm_campaign, utm_content, fbclid
-    )
-    VALUES (
-      ${productoId}, ${productoTitulo}, ${productoSlug}, ${montoArs}, 'ARS',
-      ${compradorEmail}, ${compradorNombre}, 'pending', ${accessTokenHash}, ${descargasMax},
-      ${atribucion.utm_source || null}, ${atribucion.utm_medium || null},
-      ${atribucion.utm_campaign || null}, ${atribucion.utm_content || null},
-      ${atribucion.fbclid || null}
-    )
-    RETURNING *
-  `;
-  return rows[0];
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_ordenes')
+    .insert({
+      producto_id: productoId,
+      producto_titulo: productoTitulo,
+      producto_slug: productoSlug,
+      monto_ars: montoArs,
+      moneda: 'ARS',
+      comprador_email: compradorEmail,
+      comprador_nombre: compradorNombre,
+      estado: 'pending',
+      access_token_hash: accessTokenHash,
+      descargas_max: descargasMax,
+      utm_source: atribucion.utm_source || null,
+      utm_medium: atribucion.utm_medium || null,
+      utm_campaign: atribucion.utm_campaign || null,
+      utm_content: atribucion.utm_content || null,
+      fbclid: atribucion.fbclid || null,
+    })
+    .select('*')
+    .single();
+
+  unwrapSupabaseError(error, 'Error creando orden de compra.');
+  return data;
 }
 
 export async function setOrderPreferenceId(orderId, preferenceId) {
@@ -495,23 +503,32 @@ export async function setOrderPreferenceId(orderId, preferenceId) {
     }
     return order || null;
   }
-  const sql = getSql();
-  const rows = await sql`
-    UPDATE pdf_ordenes
-    SET mp_preference_id = ${preferenceId}
-    WHERE id = ${orderId}
-    RETURNING *
-  `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_ordenes')
+    .update({ mp_preference_id: preferenceId })
+    .eq('id', orderId)
+    .select('*')
+    .maybeSingle();
+
+  unwrapSupabaseError(error, 'Error guardando preferencia de Mercado Pago en la orden.');
+  return data || null;
 }
 
 export async function getOrderById(orderId) {
   if (isMockMode()) {
     return mockState.orders.find((o) => o.id === orderId) || null;
   }
-  const sql = getSql();
-  const rows = await sql`SELECT * FROM pdf_ordenes WHERE id = ${orderId} LIMIT 1`;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_ordenes')
+    .select('*')
+    .eq('id', orderId)
+    .limit(1)
+    .maybeSingle();
+
+  unwrapSupabaseError(error, 'Error consultando orden.');
+  return data || null;
 }
 
 export async function getOrderWithProductById(orderId) {
@@ -527,19 +544,31 @@ export async function getOrderWithProductById(orderId) {
       portada_url: prod.portada_url,
     };
   }
-  const sql = getSql();
-  const rows = await sql`
-    SELECT o.*, p.archivo_key, p.archivo_nombre, p.portada_url
-    FROM pdf_ordenes o
-    INNER JOIN pdf_productos p ON p.id = o.producto_id
-    WHERE o.id = ${orderId}
-    LIMIT 1
-  `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('pdf_ordenes')
+    .select('*, pdf_productos!inner(archivo_key, archivo_nombre, portada_url)')
+    .eq('id', orderId)
+    .limit(1)
+    .maybeSingle();
+
+  unwrapSupabaseError(error, 'Error consultando orden y producto.');
+  if (!data) return null;
+
+  const { pdf_productos: prod, ...orderFields } = data;
+  const prodObj = Array.isArray(prod) ? prod[0] : prod;
+  if (!prodObj) return null;
+
+  return {
+    ...orderFields,
+    archivo_key: prodObj.archivo_key,
+    archivo_nombre: prodObj.archivo_nombre,
+    portada_url: prodObj.portada_url,
+  };
 }
 
 /**
- * Marca la orden como aprobada de forma idempotente tras verificación real con MP.
+ * Marca la orden como aprobada de forma atómica e idempotente tras verificación real con MP.
  * Si ya estaba aprobada con descarga_jti, conserva el jti y vencimiento actuales.
  */
 export async function approveOrderFromWebhook({
@@ -572,23 +601,20 @@ export async function approveOrderFromWebhook({
     return order;
   }
 
-  const sql = getSql();
-  const rows = await sql`
-    UPDATE pdf_ordenes
-    SET
-      estado = 'approved',
-      mp_payment_id = ${String(mpPaymentId)},
-      mp_status = ${mpStatus},
-      mp_status_detail = ${mpStatusDetail || null},
-      comprador_email = COALESCE(comprador_email, ${buyerEmail || null}),
-      mp_raw_event = ${JSON.stringify(mpRawSummary)}::jsonb,
-      descarga_jti = COALESCE(descarga_jti, ${newJti}::uuid),
-      descarga_expira_en = COALESCE(descarga_expira_en, ${expiresAt}::timestamptz),
-      pagado_en = COALESCE(pagado_en, NOW())
-    WHERE id = ${orderId}
-    RETURNING *
-  `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.rpc('rpc_approve_order_from_webhook', {
+    p_order_id: orderId,
+    p_mp_payment_id: String(mpPaymentId),
+    p_mp_status: mpStatus,
+    p_mp_status_detail: mpStatusDetail || null,
+    p_buyer_email: buyerEmail || null,
+    p_mp_raw_event: mpRawSummary ?? null,
+    p_new_jti: newJti,
+    p_expires_at: expiresAt,
+  });
+
+  unwrapSupabaseError(error, 'Error aprobando orden desde webhook.');
+  return firstRow(data);
 }
 
 export async function updateOrderStatusFromWebhook({
@@ -620,25 +646,18 @@ export async function updateOrderStatusFromWebhook({
     return order;
   }
 
-  const sql = getSql();
-  const revoke = estado === 'refunded' || estado === 'cancelled';
-  const rows = await sql`
-    UPDATE pdf_ordenes
-    SET
-      estado = CASE
-        WHEN estado = 'approved' AND NOT ${revoke} THEN estado
-        ELSE ${estado}
-      END,
-      mp_payment_id = COALESCE(mp_payment_id, ${String(mpPaymentId)}),
-      mp_status = ${mpStatus},
-      mp_status_detail = ${mpStatusDetail || null},
-      mp_raw_event = ${JSON.stringify(mpRawSummary)}::jsonb,
-      descarga_jti = CASE WHEN ${revoke} THEN NULL ELSE descarga_jti END,
-      descarga_expira_en = CASE WHEN ${revoke} THEN NULL ELSE descarga_expira_en END
-    WHERE id = ${orderId}
-    RETURNING *
-  `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.rpc('rpc_update_order_status_from_webhook', {
+    p_order_id: orderId,
+    p_estado: estado,
+    p_mp_payment_id: String(mpPaymentId),
+    p_mp_status: mpStatus,
+    p_mp_status_detail: mpStatusDetail || null,
+    p_mp_raw_event: mpRawSummary ?? null,
+  });
+
+  unwrapSupabaseError(error, 'Error actualizando estado de orden desde webhook.');
+  return firstRow(data);
 }
 
 /**
@@ -671,21 +690,14 @@ export async function consumeDownloadSlot({ orderId, jti }) {
     };
   }
 
-  const sql = getSql();
-  const rows = await sql`
-    UPDATE pdf_ordenes o
-    SET descargas_realizadas = o.descargas_realizadas + 1
-    FROM pdf_productos p
-    WHERE o.id = ${orderId}
-      AND p.id = o.producto_id
-      AND o.estado = 'approved'
-      AND o.mp_payment_id IS NOT NULL
-      AND o.descarga_jti = ${jti}::uuid
-      AND o.descarga_expira_en > NOW()
-      AND o.descargas_realizadas < o.descargas_max
-    RETURNING o.*, p.archivo_key, p.archivo_nombre
-  `;
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.rpc('rpc_consume_download_slot', {
+    p_order_id: orderId,
+    p_jti: jti,
+  });
+
+  unwrapSupabaseError(error, 'Error consumiendo intento de descarga.');
+  return firstRow(data);
 }
 
 export async function recordWebhookEvent({ eventKey, mpPaymentId, topic, procesadoOk, detalle }) {
@@ -693,15 +705,16 @@ export async function recordWebhookEvent({ eventKey, mpPaymentId, topic, procesa
     mockState.webhookEvents.add(eventKey);
     return;
   }
-  const sql = getSql();
-  await sql`
-    INSERT INTO mp_webhook_eventos (event_key, mp_payment_id, topic, procesado_ok, detalle)
-    VALUES (${eventKey}, ${mpPaymentId ? String(mpPaymentId) : null}, ${topic || null}, ${Boolean(procesadoOk)}, ${detalle || null})
-    ON CONFLICT (event_key) DO UPDATE SET
-      procesado_ok = EXCLUDED.procesado_ok,
-      detalle = EXCLUDED.detalle,
-      recibido_en = NOW()
-  `;
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.rpc('rpc_record_webhook_event', {
+    p_event_key: eventKey,
+    p_mp_payment_id: mpPaymentId ? String(mpPaymentId) : null,
+    p_topic: topic || null,
+    p_procesado_ok: Boolean(procesadoOk),
+    p_detalle: detalle || null,
+  });
+
+  unwrapSupabaseError(error, 'Error registrando evento de webhook.');
 }
 
 export async function listSalesOrders({ estado = 'all', slug = null, desde = null, hasta = null, limite = 50 } = {}) {
@@ -717,19 +730,29 @@ export async function listSalesOrders({ estado = 'all', slug = null, desde = nul
     return rows.slice(0, safeLimit);
   }
 
-  const sql = getSql();
-  const filterEstado = estado && estado !== 'all' ? estado : null;
-  return sql`
-    SELECT id, producto_id, producto_titulo, producto_slug, monto_ars, moneda,
-           comprador_email, comprador_nombre, estado, mp_payment_id, mp_status,
-           mp_status_detail, utm_source, utm_medium, utm_campaign, utm_content,
-           descargas_realizadas, descargas_max, descarga_expira_en, pagado_en, created_at
-    FROM pdf_ordenes
-    WHERE (${filterEstado}::text IS NULL OR estado = ${filterEstado})
-      AND (${slug}::text IS NULL OR producto_slug = ${slug})
-      AND (${desde}::timestamptz IS NULL OR created_at >= ${desde}::timestamptz)
-      AND (${hasta}::timestamptz IS NULL OR created_at <= ${hasta}::timestamptz)
-    ORDER BY created_at DESC
-    LIMIT ${safeLimit}
-  `;
+  const supabase = getSupabaseAdmin();
+  let query = supabase
+    .from('pdf_ordenes')
+    .select(
+      'id, producto_id, producto_titulo, producto_slug, monto_ars, moneda, comprador_email, comprador_nombre, estado, mp_payment_id, mp_status, mp_status_detail, utm_source, utm_medium, utm_campaign, utm_content, descargas_realizadas, descargas_max, descarga_expira_en, pagado_en, created_at'
+    )
+    .order('created_at', { ascending: false })
+    .limit(safeLimit);
+
+  if (estado && estado !== 'all') {
+    query = query.eq('estado', estado);
+  }
+  if (slug) {
+    query = query.eq('producto_slug', slug);
+  }
+  if (desde) {
+    query = query.gte('created_at', desde);
+  }
+  if (hasta) {
+    query = query.lte('created_at', hasta);
+  }
+
+  const { data, error } = await query;
+  unwrapSupabaseError(error, 'Error consultando órdenes de venta.');
+  return data || [];
 }

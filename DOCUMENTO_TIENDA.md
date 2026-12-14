@@ -12,9 +12,9 @@ El sitio actual es una SPA en **Vite + React + react-router** desplegada en **Ve
 |---|---|---|
 | Frontend | React 18 + react-router (`website/src/pages/Pdfs*.jsx`) | Carga diferida (`lazy`), diseño mobile-first aislado bajo `.pdfs-store`, sin `<Navbar />` del sitio principal |
 | Backend HTTP | Vercel Serverless Functions (`website/api/`) | Cero infraestructura extra; `website/vercel.json` excluye `/api/` del rewrite a `index.html` |
-| Base de datos | **Neon Postgres** (`@neondatabase/serverless`) | Driver HTTP serverless sin agotamiento de conexiones; migración SQL lista en `website/sql/001_tienda_pdfs.sql` |
-| Pagos | **Mercado Pago Checkout Pro** + Webhook verificado | Preferencia creada en servidor con precio leído de Neon; aprobación **solo** vía webhook con verificación de firma HMAC (`x-signature`) y consulta directa a `GET /v1/payments/{id}` |
-| Almacenamiento privado | **Cloudflare R2 (bucket privado S3-compatible)** | **Sin acceso público** (ningún PDF tiene URL pública), **$0 de costo de transferencia (egress)**, y entregas con URL prefirmada efímera (60 s) que evita el límite de 4.5 MB de respuesta de Vercel |
+| Base de datos | **Supabase Postgres** (`@supabase/supabase-js` con `service_role` solo en servidor) | Unifica toda la web en el mismo proyecto de Supabase; las operaciones atómicas (descargas, webhooks, upserts) corren como funciones SQL RPC (`SECURITY DEFINER`). Script único listo en `website/sql/SUPABASE_EJECUTAR.sql` |
+| Pagos | **Mercado Pago Checkout Pro** + Webhook verificado | Preferencia creada en servidor con precio leído de la base de datos; aprobación **solo** vía webhook con verificación de firma HMAC (`x-signature`) y consulta directa a `GET /v1/payments/{id}` |
+| Almacenamiento privado | **Supabase Storage** (`pdfs-privados` privado + `portadas` público) | **Sin acceso público** a los PDFs (tope 50 MB, solo `application/pdf`), entregas con URL firmada efímera de 60 s (`createSignedUrl`) que evita el límite de 4.5 MB de Vercel, y bucket público `portadas` (tope 5 MB) para las tapas |
 | Gestión por IA | **Servidor MCP** (`POST /api/mcp`, Streamable HTTP JSON-RPC 2.0) | Protegido con `MCP_API_TOKEN` (comparación timing-safe), stateless, compatible con Claude Code y Claude Desktop |
 
 ---
@@ -46,15 +46,14 @@ El sitio actual es una SPA en **Vite + React + react-router** desplegada en **Ve
 
 ---
 
-## 3. Elección de almacenamiento privado (Cloudflare R2)
+## 3. Elección de almacenamiento privado (Supabase Storage)
 
-Se eligió **Cloudflare R2 (compatible con S3)** por cuatro razones prácticas:
-1. **Privacidad estricta:** un bucket sin dominio `r2.dev` ni políticas públicas es inaccesible desde internet salvo mediante firma AWS Signature V4 generada por el servidor.
-2. **Cero costo de salida (egress):** a diferencia de AWS S3 estándar, R2 no cobra tráfico saliente por descargas de PDFs (capa gratuita: 10 GB almacenamiento y millones de operaciones/mes).
-3. **Sin tope de 4.5 MB de Vercel:** al redirigir `/api/download` a una URL prefirmada de 60 segundos, los compradores pueden bajar PDFs de 10 MB, 50 MB o más sin pasar el binario por la función serverless.
-4. **Portabilidad:** usa el SDK estándar `@aws-sdk/client-s3`, por lo que cambiando `R2_ENDPOINT`, `R2_REGION` y las claves también funciona sin cambios en AWS S3, Backblaze B2 o Supabase Storage (S3).
+Se usa **Supabase Storage** dentro del mismo proyecto que ya aloja la web y el panel `/admin`:
+1. **Privacidad estricta:** el bucket `pdfs-privados` (`public = false`, tope 50 MB, solo `application/pdf`) es inaccesible desde internet; solo `/api/download` genera URLs firmadas efímeras de 60 s (`createSignedUrl` con descarga forzada) después de verificar pago y token.
+2. **Sin tope de 4.5 MB de Vercel:** tanto las descargas (`createSignedUrl`) como las subidas de PDFs grandes (`createSignedUploadUrl`) van directo contra Supabase Storage sin pasar el binario por la función serverless.
+3. **Cero infraestructura extra:** no requiere crear ni mantener cuentas separadas de Neon ni Cloudflare R2; el mismo script `website/sql/SUPABASE_EJECUTAR.sql` crea las tablas, las funciones RPC, las políticas RLS y los dos buckets.
 
-> **Portadas vs. PDFs:** las imágenes de portada (`portada_url`) sí deben ser públicas para mostrarse antes de comprar. Podés alojarlas en un **segundo bucket público** (`R2_PUBLIC_BUCKET` + `R2_PUBLIC_BASE_URL`) o pasar cualquier URL HTTPS externa. **Nunca** mezcles PDFs en el bucket público.
+> **Portadas vs. PDFs:** las imágenes de portada (`portada_url`) van en el bucket **público** `portadas` (`public = true`, tope 5 MB, solo PNG/JPEG/WebP) o en cualquier URL HTTPS externa. **Nunca** mezcles PDFs en `portadas`.
 
 ---
 
@@ -65,23 +64,19 @@ Todas las credenciales van en **Vercel → Project Settings → Environment Vari
 | Variable | Obligatoria | Ejemplo / Formato | Para qué sirve y dónde obtenerla |
 |---|---|---|---|
 | `SITE_URL` | Sí | `https://www.guillermoramirez.com.ar` | URL base sin barra final para `back_urls`, `notification_url` de MP y links del MCP |
-| `DATABASE_URL` | Sí | `postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require` | Connection string de **Neon Postgres** (Neon Console → Connection Details) |
+| `SUPABASE_URL` | Sí | `https://<proyecto>.supabase.co` | Project URL de **Supabase** (Project Settings → API, mismo valor que `VITE_SUPABASE_URL`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Sí | Clave `service_role` de Supabase | Clave secreta **solo servidor** (Project Settings → API → `service_role`). Nunca con prefijo `VITE_` |
+| `PDF_PRIVATE_BUCKET` | No | `pdfs-privados` | Nombre del bucket **PRIVADO** de PDFs en Supabase Storage (por defecto `pdfs-privados`) |
+| `PDF_PUBLIC_BUCKET` | No | `portadas` | Nombre del bucket **PÚBLICO** de portadas en Supabase Storage (por defecto `portadas`) |
 | `MP_ACCESS_TOKEN` | Sí | `APP_USR-...` | Access Token de **Mercado Pago** (Developers → Tus integraciones → Credenciales de prueba o producción) |
 | `MP_WEBHOOK_SECRET` | Sí | Clave secreta de Webhooks | Firma secreta de **Mercado Pago → Webhooks → Clave secreta** para validar `x-signature` |
 | `MP_SANDBOX` | Sí | `true` (pruebas) / `false` (prod) | Si es `true`, redirige a `sandbox_init_point` de Checkout Pro |
 | `MP_STATEMENT_DESCRIPTOR` | No | `GUILLERMO RAMIREZ` | Texto en el resumen de tarjeta del comprador (máx. 22 caracteres) |
 | `MP_WEBHOOK_MAX_AGE_SECONDS` | No | `900` | Ventana de validez en segundos del timestamp `ts` del webhook |
-| `R2_ENDPOINT` | Sí | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` | Endpoint S3 de **Cloudflare R2** (Dashboard → R2 → Manage R2 API Tokens) |
-| `R2_REGION` | No | `auto` | Región del cliente S3 (`auto` para R2; región AWS si usás S3) |
-| `R2_ACCESS_KEY_ID` | Sí | Access Key ID de R2 | Token de API R2 con permisos Object Read & Write sobre el bucket privado |
-| `R2_SECRET_ACCESS_KEY` | Sí | Secret Access Key de R2 | Secreto del token de API R2 |
-| `R2_PRIVATE_BUCKET` | Sí | `guillermo-pdfs-privados` | Nombre del bucket **PRIVADO** de PDFs (sin acceso público) |
-| `R2_PUBLIC_BUCKET` | No | `guillermo-pdfs-portadas` | Solo si querés subir portadas por base64 desde el MCP |
-| `R2_PUBLIC_BASE_URL` | No | `https://cdn.guillermoramirez.com.ar` | URL pública del bucket de portadas (sin barra final) |
 | `DOWNLOAD_TOKEN_SECRET` | Sí | `openssl rand -hex 32` | Clave secreta HMAC (≥ 16 chars, recomendado 64 hex) para firmar los tokens de descarga |
 | `DOWNLOAD_LINK_TTL_HOURS` | No | `24` | Horas de vigencia del enlace de descarga desde la aprobación del pago |
 | `DOWNLOAD_MAX_COUNT` | No | `5` | Cantidad máxima de descargas permitidas por orden aprobada |
-| `STORAGE_PRESIGNED_TTL_SECONDS` | No | `60` | Segundos de vida de la URL prefirmada interna de R2 |
+| `STORAGE_PRESIGNED_TTL_SECONDS` | No | `60` | Segundos de vida de la URL firmada interna de Supabase Storage |
 | `MCP_API_TOKEN` | Sí | `openssl rand -hex 32` | Token Bearer secreto (≥ 16 chars, recomendado 64 hex) que protege `/api/mcp` |
 | `TIENDA_MOCK_MODE` | No | `false` | Dejar siempre en `false` (o sin definir) en producción; solo para pruebas offline con mocks |
 
@@ -95,21 +90,18 @@ Todas las credenciales van en **Vercel → Project Settings → Environment Vari
 
 ## 5. Paso a paso para dejar la infraestructura lista
 
-1. **Neon Postgres:**
-   - Crear proyecto en [neon.tech](https://neon.tech).
-   - Abrir **SQL Editor** y ejecutar completo el archivo `website/sql/001_tienda_pdfs.sql`.
-   - Copiar `DATABASE_URL` a Vercel.
-2. **Cloudflare R2:**
-   - Crear bucket **privado** (ej. `guillermo-pdfs-privados`). Verificar que **Public Development URL** y **Custom Domains** estén **desactivados**.
-   - Crear un API Token en R2 → Manage R2 API Tokens con permiso **Object Read & Write** limitado a ese bucket (y opcionalmente al bucket público de portadas).
-   - Cargar `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PRIVATE_BUCKET` en Vercel.
-3. **Mercado Pago Developers:**
+1. **Supabase (Postgres + Storage + RLS):**
+   - Abrí el proyecto existente de Supabase → **SQL Editor → New query**.
+   - Pegá completo el archivo `website/sql/SUPABASE_EJECUTAR.sql`, **reemplazá `'CAMBIAR-ESTE-MAIL@ejemplo.com'`** por los mails reales del equipo en `public.equipo_admin` y ejecutá (**Run**).
+   - Eso crea en un solo paso las 4 tablas de la tienda, las funciones RPC atómicas, las políticas RLS (sin tocar `consultas`/`suscriptores`/`recursos`/`descargables`) y los buckets `pdfs-privados` y `portadas`.
+   - Copiá **Project URL** (`SUPABASE_URL`) y **service_role** (`SUPABASE_SERVICE_ROLE_KEY`) desde **Project Settings → API** a Vercel.
+2. **Mercado Pago Developers:**
    - Ir a [mercadopago.com.ar/developers](https://www.mercadopago.com.ar/developers) → **Tus integraciones** → crear aplicación tipo **Pagos online / Checkout Pro**.
    - En **Webhooks → Configurar notificaciones**:
      - URL de producción / pruebas: `https://www.guillermoramirez.com.ar/api/webhooks/mercadopago`
      - Eventos a suscribir: **Pagos (`payment`)**.
      - Guardar y copiar la **Clave secreta** a `MP_WEBHOOK_SECRET`.
-4. **Cargar variables en Vercel y desplegar** (cuando decidan mergear `tienda-pdfs` a `main` o hacer un preview deploy).
+3. **Cargar variables en Vercel y desplegar** (cuando decidan mergear `tienda-pdfs` a `main` o hacer un preview deploy).
 
 ---
 
@@ -239,10 +231,9 @@ node website/scripts/test-tienda-mock.mjs
 
 Por alcance y reglas de seguridad de esta tarea (no hacer deploy, no usar credenciales reales ni crear recursos externos), queda pendiente para ejecutar con cuentas reales:
 
-1. **Crear el proyecto en Neon Postgres** y ejecutar manualmente la migración `website/sql/001_tienda_pdfs.sql`.
-2. **Crear el bucket privado en Cloudflare R2** (y opcionalmente el público de portadas) y generar el API Token S3.
-3. **Crear/configurar la aplicación de Mercado Pago Checkout Pro** (credenciales de prueba y producción + webhook apuntando a `/api/webhooks/mercadopago` con su `MP_WEBHOOK_SECRET`).
-4. **Cargar las variables de entorno en Vercel** (lista completa en la sección 4 y en `website/.env.example`).
-5. **Hacer push/merge de la rama `tienda-pdfs` y desplegar en Vercel** para habilitar `/pdfs` y `/api/*` en vivo.
-6. **Probar una compra real en Sandbox de Mercado Pago** siguiendo la sección 7A y conectar el MCP en Claude Code / Claude Desktop siguiendo la sección 6.
-7. **Opcional futuro:** sumar envío de email transaccional (ej. Resend) con el link de respaldo `/pdfs/compra/:orderId?t=...` por si un comprador cierra la pestaña antes de descargar el PDF, y deduplicación de `Purchase` vía Meta Conversions API (CAPI) en `/api`.
+1. **Ejecutar `website/sql/SUPABASE_EJECUTAR.sql` en Supabase** (cambiando antes `'CAMBIAR-ESTE-MAIL@ejemplo.com'` por los mails reales del equipo).
+2. **Crear/configurar la aplicación de Mercado Pago Checkout Pro** (credenciales de prueba y producción + webhook apuntando a `/api/webhooks/mercadopago` con su `MP_WEBHOOK_SECRET`).
+3. **Cargar las variables de entorno en Vercel** (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, credenciales de MP, `DOWNLOAD_TOKEN_SECRET`, `MCP_API_TOKEN`; lista completa en la sección 4 y en `website/.env.example`).
+4. **Hacer push/merge de la rama `tienda-pdfs` y desplegar en Vercel** para habilitar `/pdfs` y `/api/*` en vivo.
+5. **Probar una compra real en Sandbox de Mercado Pago** siguiendo la sección 7A y conectar el MCP en Claude Code / Claude Desktop siguiendo la sección 6.
+6. **Opcional futuro:** sumar envío de email transaccional (ej. Resend) con el link de respaldo `/pdfs/compra/:orderId?t=...` por si un comprador cierra la pestaña antes de descargar el PDF.

@@ -7,8 +7,11 @@ export function isMockMode() {
   return process.env.TIENDA_MOCK_MODE === 'true';
 }
 
-export function getDatabaseUrl() {
-  return process.env.DATABASE_URL || '';
+export function getSupabaseConfig() {
+  return {
+    url: (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+    serviceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  };
 }
 
 export function getSiteUrl(req) {
@@ -52,13 +55,8 @@ export function getMercadoPagoConfig() {
 
 export function getStorageConfig() {
   return {
-    endpoint: process.env.R2_ENDPOINT || process.env.S3_ENDPOINT || '',
-    region: process.env.R2_REGION || process.env.S3_REGION || 'auto',
-    accessKeyId: process.env.R2_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY || '',
-    privateBucket: process.env.R2_PRIVATE_BUCKET || process.env.S3_PRIVATE_BUCKET || '',
-    publicBucket: process.env.R2_PUBLIC_BUCKET || process.env.S3_PUBLIC_BUCKET || '',
-    publicBaseUrl: (process.env.R2_PUBLIC_BASE_URL || process.env.S3_PUBLIC_BASE_URL || '').replace(/\/+$/, ''),
+    privateBucket: (process.env.PDF_PRIVATE_BUCKET || 'pdfs-privados').trim() || 'pdfs-privados',
+    publicBucket: (process.env.PDF_PUBLIC_BUCKET || 'portadas').trim() || 'portadas',
   };
 }
 

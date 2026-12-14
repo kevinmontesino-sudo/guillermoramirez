@@ -243,7 +243,7 @@ let downloadToken;
   // 1ra y 2da descarga OK (DOWNLOAD_MAX_COUNT=2)
   const dl1 = await invokeHandler(downloadHandler, { method: 'GET', query: { token: downloadToken } });
   assert.equal(dl1.status, 302);
-  assert.ok(dl1.headers.location.includes('mock-r2.invalid/private-download/'));
+  assert.ok(dl1.headers.location.includes('mock-storage.invalid/private-download/'));
 
   const dl2 = await invokeHandler(downloadHandler, { method: 'GET', query: { token: downloadToken } });
   assert.equal(dl2.status, 302);
