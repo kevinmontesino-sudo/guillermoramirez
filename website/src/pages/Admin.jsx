@@ -1,9 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { supabase, supabaseReady } from '../lib/supabase';
 import Consultas from '../components/admin/Consultas';
 import Suscriptores from '../components/admin/Suscriptores';
 import Descargables from '../components/admin/Descargables';
 import './Admin.css';
+
+const TiendaPdfsAdmin = lazy(() => import('../components/admin/tienda/TiendaPdfsAdmin'));
+
+const TABS = [
+  { id: 'consultas', label: 'Consultas' },
+  { id: 'suscriptores', label: 'Suscriptores' },
+  { id: 'descargables', label: 'Descargables' },
+  { id: 'recursos', label: 'Recursos' },
+  { id: 'tienda', label: 'Tienda de PDFs' },
+];
+
+function leerTabInicial() {
+  if (typeof window === 'undefined') return 'consultas';
+  const param = new URLSearchParams(window.location.search).get('tab');
+  return TABS.some((t) => t.id === param) ? param : 'consultas';
+}
 
 const CAMPOS_VACIOS = {
   id: '',
@@ -32,6 +48,8 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+
+  const [tab, setTab] = useState(leerTabInicial);
 
   const [recursos, setRecursos] = useState([]);
   const [loadingLista, setLoadingLista] = useState(true);
@@ -239,7 +257,7 @@ export default function Admin() {
     <div className="admin-page">
       <div className="admin-header">
         <div>
-          <h1>Recursos</h1>
+          <h1>Panel</h1>
           <p className="admin-sub">{session.user.email}</p>
         </div>
         <button type="button" className="admin-btn" onClick={handleLogout}>
@@ -247,13 +265,41 @@ export default function Admin() {
         </button>
       </div>
 
-      <Consultas />
+      <nav className="admin-tabs" aria-label="Secciones del panel">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`admin-tab${tab === t.id ? ' is-active' : ''}`}
+            onClick={() => setTab(t.id)}
+            aria-current={tab === t.id ? 'page' : undefined}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
 
-      <Suscriptores />
+      {tab === 'consultas' && <Consultas />}
 
-      <Descargables />
+      {tab === 'suscriptores' && <Suscriptores />}
 
-      <form className="admin-box admin-form" onSubmit={handleSubmit}>
+      {tab === 'descargables' && <Descargables />}
+
+      {tab === 'tienda' && (
+        <Suspense
+          fallback={
+            <div className="admin-box admin-box--wide">
+              <p className="admin-sub">Cargando Tienda de PDFs…</p>
+            </div>
+          }
+        >
+          <TiendaPdfsAdmin />
+        </Suspense>
+      )}
+
+      {tab === 'recursos' && (
+        <>
+          <form className="admin-box admin-form" onSubmit={handleSubmit}>
         <h2>{editandoId ? 'Editar recurso' : 'Nuevo recurso'}</h2>
 
         <label>
@@ -379,7 +425,9 @@ export default function Admin() {
             ))}
           </ul>
         )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

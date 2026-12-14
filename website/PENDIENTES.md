@@ -1,6 +1,28 @@
 # Pendientes de Sistematizá
 
-## Hecho en esta iteración (rama `tienda-pdfs`)
+## Tienda de PDFs en Supabase + panel (13/12/2026, rama `tienda-pdfs`)
+
+**Hecho (build y tests mock pasan; nada en `main`, nada en producción):**
+
+- [x] Backend de la tienda migrado de Neon + Cloudflare R2 a **Supabase** (Postgres + Storage): `website/api/_lib/db.js`, `storage.js`, `env.js` y `supabaseAdmin.js`. Las operaciones críticas (aprobar orden por webhook, consumir descarga, idempotencia de eventos) son funciones SQL atómicas llamadas con `rpc()`. Se quitaron `@neondatabase/serverless` y `@aws-sdk/*`.
+- [x] **Un solo SQL listo para pegar y comentado: `website/sql/SUPABASE_EJECUTAR.sql`** (tablas, funciones, `es_equipo()`, RLS, buckets `pdfs-privados` y `portadas`, políticas de Storage y consultas de verificación). Es idempotente. No toca las políticas de `consultas`, `suscriptores`, `recursos` ni `descargables`.
+- [x] **Panel en `/admin` → pestaña "Tienda de PDFs"** (login que ya existía): productos (alta, edición, baja, activar o desactivar, subida del PDF y de la portada con progreso, link `/pdfs/<slug>` con UTM, "Probar descarga"), banners (`cinta_superior`, `hero`, `footer_cta`), ventas (filtros, totales en ARS, CSV) y una ayuda de 4 pasos. La pestaña "Recursos" quedó separada para no tocar lo existente.
+- [x] `DOCUMENTO_TIENDA.md` actualizado a Supabase. `.env.example` sin valores y en UTF-8 limpio.
+- [x] Push de `tienda-pdfs` para que Vercel arme la vista previa (ver "Necesita a Kevin" si no aparece).
+
+**Necesita a Kevin (para ver la tienda funcionando):**
+
+- [ ] **Correr `website/sql/SUPABASE_EJECUTAR.sql`** en Supabase → SQL Editor. **Antes, cambiar los mails de ejemplo** (`CAMBIAR-ESTE-MAIL@ejemplo.com`) por los del equipo, los mismos con los que se entra a `/admin`; si no, el panel no deja cargar nada. Después correr el bloque de verificación del final.
+- [ ] **Cargar variables en Vercel** (entorno Preview): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, nunca con prefijo `VITE_`), `PDF_PRIVATE_BUCKET=pdfs-privados`, `PDF_PUBLIC_BUCKET=portadas`, más `SITE_URL`, `DOWNLOAD_TOKEN_SECRET`, `MCP_API_TOKEN` y las de Mercado Pago (`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_SANDBOX=true` para probar). Ya no hacen falta `DATABASE_URL` ni `R2_*`. Las `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` ya existen.
+- [ ] **Mercado Pago:** crear la app de Checkout Pro y el webhook a `/api/webhooks/mercadopago` (guía en `DOCUMENTO_TIENDA.md`, secciones 5 y 7).
+- [ ] **Probar de punta a punta en la vista previa:** entrar a `/admin`, cargar un PDF de prueba y una portada, y hacer una compra en sandbox.
+- [ ] Revisar que `/pdfs` siga sin aparecer en el menú ni en el sitemap (no se tocó).
+- [ ] **Decisión:** el límite de subida de PDFs es 50 MB (bucket y panel). Si hacen falta guías más pesadas, hay que subir el tope de Supabase Storage.
+- [ ] **Opcional:** textos fijos de `/pdfs` que hoy no se editan desde el panel (chips del hero, preguntas frecuentes, garantías, encabezados). Se pueden pasar al panel si cambia la propuesta.
+- [ ] El archivo viejo `website/sql/001_tienda_pdfs.sql` (Neon) quedó solo como referencia; se puede borrar.
+- [ ] El repo no tiene `README`; si querés, se agrega uno corto.
+
+## Hecho en la iteración anterior (rama `tienda-pdfs`)
 
 - [x] ~~API de Conversiones de Meta (función en `/api`) con el mismo `event_id` que ya manda el navegador.~~ Implementada en `website/api/meta-capi.js` (+ `website/api/_lib/metaCapi.js`) usando `META_PIXEL_ID`, `META_CAPI_TOKEN` y `META_TEST_EVENT_CODE` (opcional), con hashing SHA-256 en servidor de email/teléfono, `fbp`/`fbc`, URL de origen, IP y User-Agent, y bloqueo estricto sin consentimiento de cookies. Integrada en `src/lib/medicion.js` (`Lead` de `/sistemas` y guía gratis, `Contact`) y `src/lib/tiendaPdfs.js` (`InitiateCheckout` y `Purchase` usando `order_id` como `event_id`). Probada sin red con `website/scripts/test-meta-capi-mock.mjs` y documentada en `website/DOCUMENTO_MEDICION.md`.
 - [x] ~~Columna "Campaña" en `/admin` (los datos de origen ya se guardan).~~ Implementada en la tabla de consultas de `src/components/admin/Consultas.jsx` + `src/pages/Admin.css` mostrando `utm_campaign`, `utm_source`, `utm_medium`, `utm_content`, `utm_term`, `fbclid`, `gclid`, `referente` y `pagina_entrada`, sin modificar permisos ni políticas de Supabase.
