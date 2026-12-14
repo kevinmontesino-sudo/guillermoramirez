@@ -88,7 +88,9 @@ export async function createCheckoutPreference({
     throw err;
   }
 
-  const checkoutUrl = mp.sandbox && data.sandbox_init_point ? data.sandbox_init_point : data.init_point;
+  // Mercado Pago depreció sandbox_init_point para credenciales de prueba modernas:
+  // tanto en prueba como en producción se usa siempre init_point.
+  const checkoutUrl = data.init_point || data.sandbox_init_point;
 
   return {
     id: data.id,
