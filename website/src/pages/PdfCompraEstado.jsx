@@ -289,6 +289,7 @@ export default function PdfCompraEstado() {
           <span>© 2026 Guillermo Ramírez</span>
           <div className="pdfs-footer-links">
             <Link to="/pdfs">Catálogo</Link>
+            <Link to="/">Sitio principal</Link>
             <Link to="/privacidad">Privacidad</Link>
           </div>
         </div>

@@ -141,11 +141,39 @@ body.pdfs-body {
   flex-shrink: 0;
 }
 
+.pdfs-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .pdfs-topbar-pill {
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--pdf-secondary);
   white-space: nowrap;
+}
+
+.pdfs-topbar-home {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pdf-text);
+  padding: 6px 11px;
+  border: 1px solid var(--pdf-line-strong);
+  border-radius: var(--pdf-radius-sm);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.pdfs-topbar-home:hover {
+  background: var(--pdf-surface);
+  border-color: var(--pdf-text);
+}
+
+@media (max-width: 639px) {
+  .pdfs-topbar-pill {
+    display: none;
+  }
 }
 
 .pdfs-back-link {

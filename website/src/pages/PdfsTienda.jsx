@@ -100,10 +100,15 @@ export default function PdfsTienda() {
 
       <header className="pdfs-topbar">
         <div className="pdfs-wrap pdfs-topbar-inner">
-          <Link to="/pdfs" className="pdfs-brand">
+          <Link to="/" className="pdfs-brand" title="Ir al sitio principal de Guillermo Ramírez">
             GUILLERMO RAMÍREZ
           </Link>
-          <span className="pdfs-topbar-pill">Catálogo de manuales en PDF</span>
+          <div className="pdfs-topbar-right">
+            <span className="pdfs-topbar-pill">Catálogo de manuales en PDF</span>
+            <Link to="/" className="pdfs-topbar-home">
+              Sitio principal ↗
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -430,6 +435,7 @@ export default function PdfsTienda() {
         <div className="pdfs-wrap pdfs-footer-inner">
           <span>© 2026 Guillermo Ramírez</span>
           <div className="pdfs-footer-links">
+            <Link to="/">Sitio principal</Link>
             <Link to="/privacidad">Privacidad</Link>
             {hayMedicion && (
               <button type="button" className="pdfs-link-btn" onClick={retirarConsentimiento}>
