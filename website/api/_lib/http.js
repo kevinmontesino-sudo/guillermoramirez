@@ -146,6 +146,7 @@ export function serializePublicProduct(row) {
     portada_url: row.portada_url || null,
     archivo_nombre: row.archivo_nombre || null,
     archivo_tamano_bytes: row.archivo_tamano_bytes != null ? Number(row.archivo_tamano_bytes) : null,
+    link_compra: row.link_compra || null,
     orden: Number(row.orden || 0),
     destacado: Boolean(row.destacado),
     activo: Boolean(row.activo),

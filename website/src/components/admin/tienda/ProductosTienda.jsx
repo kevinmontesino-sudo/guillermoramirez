@@ -25,6 +25,7 @@ const FORM_VACIO = {
   destacado: false,
   activo: true,
   portada_url: '',
+  link_compra: '',
   archivo_key: '',
   archivo_nombre: '',
   archivo_tamano_bytes: null,
@@ -130,6 +131,7 @@ export default function ProductosTienda() {
       destacado: Boolean(p.destacado),
       activo: Boolean(p.activo),
       portada_url: p.portada_url || '',
+      link_compra: p.link_compra || '',
       archivo_key: p.archivo_key || '',
       archivo_nombre: p.archivo_nombre || '',
       archivo_tamano_bytes: p.archivo_tamano_bytes ?? null,
@@ -234,10 +236,24 @@ export default function ProductosTienda() {
       return;
     }
 
+    const linkCompra = form.link_compra.trim() || null;
+    if (linkCompra) {
+      try {
+        const parsed = new URL(linkCompra);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          setFormError('El link de compra debe empezar con https:// o http://.');
+          return;
+        }
+      } catch {
+        setFormError('El link de compra no es una URL válida (ej. https://...).');
+        return;
+      }
+    }
+
     const tieneArchivo = Boolean(pdfFile || (form.archivo_key && form.archivo_key.trim()));
-    if (form.activo && !tieneArchivo) {
+    if (form.activo && !tieneArchivo && !linkCompra) {
       setFormError(
-        'No podés guardar un producto activo sin archivo PDF. Subí el PDF o desmarcá "Activo" para guardarlo como borrador.'
+        'Para activar un producto, subí el archivo PDF o cargá un "Link de compra" externo (o desmarcá "Activo" para guardarlo como borrador).'
       );
       return;
     }
@@ -306,6 +322,7 @@ export default function ProductosTienda() {
         descripcion: form.descripcion.trim(),
         precio_ars: Math.round(precio * 100) / 100,
         portada_url: portadaUrl,
+        link_compra: linkCompra,
         archivo_key: archivoKey,
         archivo_nombre: archivoNombre,
         archivo_tamano_bytes: archivoTamano,
@@ -355,9 +372,9 @@ export default function ProductosTienda() {
     setFkBloqueo(null);
 
     const nuevoActivo = !p.activo;
-    if (nuevoActivo && !p.archivo_key) {
+    if (nuevoActivo && !p.archivo_key && !p.link_compra) {
       setListaError(
-        `"${p.titulo}" no tiene un archivo PDF cargado. Editalo y subí el PDF antes de activarlo.`
+        `"${p.titulo}" no tiene archivo PDF ni link de compra cargado. Editalo antes de activarlo.`
       );
       return;
     }
@@ -568,6 +585,19 @@ export default function ProductosTienda() {
             />
           </label>
         </div>
+
+        <label>
+          Link de compra externo (opcional — n8n / Mercado Pago)
+          <input
+            type="url"
+            value={form.link_compra}
+            onChange={(e) => setForm((f) => ({ ...f, link_compra: e.target.value }))}
+            placeholder="https://mpago.la/... o link de tu flujo n8n"
+          />
+          <span className="tienda-upload-meta">
+            Si está completo, todos los botones Comprar van a este link y se ocultan el formulario de mail y los textos de descarga inmediata.
+          </span>
+        </label>
 
         <div className="tienda-checks">
           <label className="tienda-check">
@@ -799,7 +829,14 @@ export default function ProductosTienda() {
                         </td>
 
                         <td data-label="Archivo">
-                          {p.archivo_key ? (
+                          {p.link_compra ? (
+                            <>
+                              <span className="tienda-pill tienda-pill--ok">Link externo</span>
+                              <span className="admin-lista-meta" title={p.link_compra}>
+                                Entrega por email (n8n)
+                              </span>
+                            </>
+                          ) : p.archivo_key ? (
                             <>
                               <span className="consulta-origen-fuente">
                                 {p.archivo_nombre || 'Archivo PDF'}

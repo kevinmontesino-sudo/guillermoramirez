@@ -128,7 +128,7 @@ export async function listActiveProducts() {
   const { data, error } = await supabase
     .from('pdf_productos')
     .select(
-      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_nombre, archivo_tamano_bytes, link_compra, orden, destacado, activo, created_at, updated_at'
     )
     .eq('activo', true)
     .order('destacado', { ascending: false })
@@ -147,7 +147,7 @@ export async function listAllProducts() {
   const { data, error } = await supabase
     .from('pdf_productos')
     .select(
-      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, link_compra, orden, destacado, activo, created_at, updated_at'
     )
     .order('destacado', { ascending: false })
     .order('orden', { ascending: true })
@@ -167,7 +167,7 @@ export async function getProductBySlug(slug, { onlyActive = true } = {}) {
   let query = supabase
     .from('pdf_productos')
     .select(
-      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, orden, destacado, activo, created_at, updated_at'
+      'id, titulo, slug, descripcion_corta, descripcion, precio_ars, portada_url, archivo_key, archivo_nombre, archivo_tamano_bytes, link_compra, orden, destacado, activo, created_at, updated_at'
     )
     .eq('slug', slug);
 
@@ -203,9 +203,10 @@ export async function upsertProduct({
   descripcion = '',
   precioArs,
   portadaUrl = null,
-  archivoKey,
+  archivoKey = '',
   archivoNombre = null,
   archivoTamanoBytes = null,
+  linkCompra = undefined,
   orden = 0,
   destacado = false,
   activo = true,
@@ -228,6 +229,7 @@ export async function upsertProduct({
         archivo_key: archivoKey,
         archivo_nombre: archivoNombre ?? existing.archivo_nombre,
         archivo_tamano_bytes: archivoTamanoBytes ?? existing.archivo_tamano_bytes,
+        ...(linkCompra !== undefined ? { link_compra: linkCompra || null } : {}),
         orden,
         destacado,
         activo,
@@ -246,6 +248,7 @@ export async function upsertProduct({
       archivo_key: archivoKey,
       archivo_nombre: archivoNombre,
       archivo_tamano_bytes: archivoTamanoBytes,
+      link_compra: linkCompra || null,
       orden,
       destacado,
       activo,
@@ -264,7 +267,7 @@ export async function upsertProduct({
     p_descripcion: descripcion,
     p_precio_ars: precioArs,
     p_portada_url: portadaUrl,
-    p_archivo_key: archivoKey,
+    p_archivo_key: archivoKey || '',
     p_archivo_nombre: archivoNombre,
     p_archivo_tamano_bytes: archivoTamanoBytes,
     p_orden: orden,
@@ -273,7 +276,20 @@ export async function upsertProduct({
   });
 
   unwrapSupabaseError(error, 'Error guardando producto PDF.');
-  return firstRow(data);
+  const saved = firstRow(data);
+
+  if (saved?.id && linkCompra !== undefined) {
+    const { data: patched, error: patchErr } = await supabase
+      .from('pdf_productos')
+      .update({ link_compra: linkCompra || null })
+      .eq('id', saved.id)
+      .select('*')
+      .maybeSingle();
+    unwrapSupabaseError(patchErr, 'Error guardando link_compra del producto PDF.');
+    return patched || saved;
+  }
+
+  return saved;
 }
 
 export async function updateProductFields(productId, patch) {
@@ -287,6 +303,9 @@ export async function updateProductFields(productId, patch) {
     if (patch.precio_ars !== undefined) prod.precio_ars = patch.precio_ars;
     if (patch.portada_url !== undefined) prod.portada_url = patch.portada_url;
     if (patch.archivo_nombre !== undefined) prod.archivo_nombre = patch.archivo_nombre;
+    if (Object.prototype.hasOwnProperty.call(patch, 'link_compra')) {
+      prod.link_compra = patch.link_compra ?? null;
+    }
     if (patch.orden !== undefined) prod.orden = patch.orden;
     if (patch.destacado !== undefined) prod.destacado = patch.destacado;
     if (patch.activo !== undefined) prod.activo = patch.activo;
@@ -304,6 +323,9 @@ export async function updateProductFields(productId, patch) {
     updates.portada_url = patch.portada_url ?? null;
   }
   if (patch.archivo_nombre !== undefined) updates.archivo_nombre = patch.archivo_nombre;
+  if (Object.prototype.hasOwnProperty.call(patch, 'link_compra')) {
+    updates.link_compra = patch.link_compra ?? null;
+  }
   if (patch.orden !== undefined) updates.orden = patch.orden;
   if (patch.destacado !== undefined) updates.destacado = patch.destacado;
   if (patch.activo !== undefined) updates.activo = patch.activo;

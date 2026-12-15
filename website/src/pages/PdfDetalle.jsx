@@ -107,6 +107,17 @@ export default function PdfDetalle() {
     };
   }, [slug]);
 
+  const linkExterno = producto?.link_compra ? String(producto.link_compra).trim() : '';
+
+  const handleComprarExterno = () => {
+    if (!producto) return;
+    rastrearEventoTienda('InitiateCheckout', {
+      slug: producto.slug,
+      titulo: producto.titulo,
+      precioArs: producto.precio_ars,
+    });
+  };
+
   const handleComprar = async (e) => {
     if (e) e.preventDefault();
     if (!producto || comprando) return;
@@ -202,7 +213,7 @@ export default function PdfDetalle() {
                   )}
                   <div>
                     <span>Entrega</span>
-                    <strong>Inmediata tras pago</strong>
+                    <strong>{linkExterno ? 'Por email' : 'Inmediata tras pago'}</strong>
                   </div>
                 </div>
               </div>
@@ -210,7 +221,9 @@ export default function PdfDetalle() {
               <div className="pdfs-detail-info">
                 <div className="pdfs-badges-row">
                   {producto.destacado && <span className="pdfs-badge pdfs-badge--accent">Destacado</span>}
-                  <span className="pdfs-badge">Descarga inmediata</span>
+                  <span className="pdfs-badge">
+                    {linkExterno ? 'Entrega por email' : 'Descarga inmediata'}
+                  </span>
                   <span className="pdfs-badge">Pago único</span>
                 </div>
 
@@ -228,57 +241,79 @@ export default function PdfDetalle() {
                       <span className="pdfs-price-currency">ARS</span>
                     </div>
                   </div>
-                  <span className="pdfs-mp-chip">Checkout Pro · Mercado Pago</span>
+                  <span className="pdfs-mp-chip">
+                    {linkExterno ? 'Pago seguro · Entrega por email' : 'Checkout Pro · Mercado Pago'}
+                  </span>
                 </div>
 
-                <form id="form-compra-pdf" className="pdfs-buy-box" onSubmit={handleComprar}>
-                  <div className="pdfs-form-row">
-                    <label className="pdfs-field">
-                      <span>Tu email (opcional, para tu comprobante)</span>
-                      <input
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        placeholder="tu@email.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </label>
-                    <label className="pdfs-field">
-                      <span>Tu nombre (opcional)</span>
-                      <input
-                        type="text"
-                        name="nombre"
-                        autoComplete="name"
-                        placeholder="Ej. Martín"
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                      />
-                    </label>
+                {linkExterno ? (
+                  <div className="pdfs-buy-box">
+                    <a
+                      href={linkExterno}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleComprarExterno}
+                      className="pdfs-btn pdfs-btn--primary pdfs-btn--block pdfs-btn--lg"
+                    >
+                      {`Comprar ahora · ${formatPrecioArs(producto.precio_ars)} ARS`}
+                    </a>
+
+                    <ul className="pdfs-buy-guarantees">
+                      <li>Pago procesado de forma segura</li>
+                      <li>Recibís el PDF directo en tu email tras confirmar el pago</li>
+                      <li>Compatible con celular, tablet y computadora</li>
+                    </ul>
                   </div>
-
-                  {checkoutError && (
-                    <div className="pdfs-error-alert" role="alert">
-                      {checkoutError}
+                ) : (
+                  <form id="form-compra-pdf" className="pdfs-buy-box" onSubmit={handleComprar}>
+                    <div className="pdfs-form-row">
+                      <label className="pdfs-field">
+                        <span>Tu email (opcional, para tu comprobante)</span>
+                        <input
+                          type="email"
+                          name="email"
+                          autoComplete="email"
+                          placeholder="tu@email.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </label>
+                      <label className="pdfs-field">
+                        <span>Tu nombre (opcional)</span>
+                        <input
+                          type="text"
+                          name="nombre"
+                          autoComplete="name"
+                          placeholder="Ej. Martín"
+                          value={nombre}
+                          onChange={(e) => setNombre(e.target.value)}
+                        />
+                      </label>
                     </div>
-                  )}
 
-                  <button
-                    type="submit"
-                    className="pdfs-btn pdfs-btn--primary pdfs-btn--block pdfs-btn--lg"
-                    disabled={comprando}
-                  >
-                    {comprando
-                      ? 'Abriendo Mercado Pago…'
-                      : `Comprar ahora · ${formatPrecioArs(producto.precio_ars)} ARS`}
-                  </button>
+                    {checkoutError && (
+                      <div className="pdfs-error-alert" role="alert">
+                        {checkoutError}
+                      </div>
+                    )}
 
-                  <ul className="pdfs-buy-guarantees">
-                    <li>Pago procesado de forma segura por Mercado Pago</li>
-                    <li>Confirmación automática y enlace privado de descarga</li>
-                    <li>Compatible con celular, tablet y computadora</li>
-                  </ul>
-                </form>
+                    <button
+                      type="submit"
+                      className="pdfs-btn pdfs-btn--primary pdfs-btn--block pdfs-btn--lg"
+                      disabled={comprando}
+                    >
+                      {comprando
+                        ? 'Abriendo Mercado Pago…'
+                        : `Comprar ahora · ${formatPrecioArs(producto.precio_ars)} ARS`}
+                    </button>
+
+                    <ul className="pdfs-buy-guarantees">
+                      <li>Pago procesado de forma segura por Mercado Pago</li>
+                      <li>Confirmación automática y enlace privado de descarga</li>
+                      <li>Compatible con celular, tablet y computadora</li>
+                    </ul>
+                  </form>
+                )}
 
                 {producto.descripcion && (
                   <section className="pdfs-detail-description">
@@ -299,14 +334,26 @@ export default function PdfDetalle() {
             <small>Total</small>
             <strong>{formatPrecioArs(producto.precio_ars)} ARS</strong>
           </div>
-          <button
-            type="button"
-            className="pdfs-btn pdfs-btn--primary"
-            disabled={comprando}
-            onClick={() => handleComprar()}
-          >
-            {comprando ? 'Abriendo…' : 'Comprar ahora'}
-          </button>
+          {linkExterno ? (
+            <a
+              href={linkExterno}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleComprarExterno}
+              className="pdfs-btn pdfs-btn--primary"
+            >
+              Comprar ahora
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="pdfs-btn pdfs-btn--primary"
+              disabled={comprando}
+              onClick={() => handleComprar()}
+            >
+              {comprando ? 'Abriendo…' : 'Comprar ahora'}
+            </button>
+          )}
         </div>
       )}
 

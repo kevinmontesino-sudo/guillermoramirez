@@ -405,7 +405,37 @@ let downloadToken;
   assert.equal(links.json.result.structuredContent.tienda_url, 'https://www.guillermoramirez.com.ar/pdfs');
   assert.ok(links.json.result.structuredContent.pdfs[0].link_meta_ads.includes('utm_campaign=meta_pdfs_dic'));
 
-  console.log('✓ POST /api/mcp OK (token obligatorio + 9 herramientas verificadas)');
+  // subir_pdf solo con link_compra (flujo n8n / entrega por email, sin archivo PDF)
+  const extCreate = await invokeHandler(mcpHandler, {
+    method: 'POST',
+    headers: authHeaders,
+    body: {
+      jsonrpc: '2.0',
+      id: 10,
+      method: 'tools/call',
+      params: {
+        name: 'subir_pdf',
+        arguments: {
+          titulo: 'Manual entregado por n8n',
+          slug: 'manual-n8n-email',
+          precio_ars: 9900,
+          link_compra: 'https://mpago.la/test-n8n-link',
+        },
+      },
+    },
+  });
+  assert.equal(extCreate.json.result.isError, false);
+  assert.equal(extCreate.json.result.structuredContent.producto.link_compra, 'https://mpago.la/test-n8n-link');
+
+  const extDetail = await invokeHandler(pdfDetailHandler, {
+    method: 'GET',
+    url: '/api/pdfs/manual-n8n-email',
+    query: { slug: 'manual-n8n-email' },
+  });
+  assert.equal(extDetail.status, 200);
+  assert.equal(extDetail.json.producto.link_compra, 'https://mpago.la/test-n8n-link');
+
+  console.log('✓ POST /api/mcp OK (token obligatorio + 9 herramientas + link_compra verificados)');
 }
 
 console.log('\nTodas las pruebas mock pasaron correctamente.');

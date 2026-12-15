@@ -63,15 +63,22 @@ CREATE TABLE IF NOT EXISTS public.pdf_productos (
   descripcion          TEXT NOT NULL DEFAULT '',
   precio_ars           NUMERIC(12, 2) NOT NULL CHECK (precio_ars > 0),
   portada_url          TEXT,
-  archivo_key          TEXT NOT NULL,
+  archivo_key          TEXT NOT NULL DEFAULT '',
   archivo_nombre       TEXT,
   archivo_tamano_bytes BIGINT CHECK (archivo_tamano_bytes IS NULL OR archivo_tamano_bytes >= 0),
+  link_compra          TEXT,
   orden                INTEGER NOT NULL DEFAULT 0,
   destacado            BOOLEAN NOT NULL DEFAULT FALSE,
   activo               BOOLEAN NOT NULL DEFAULT TRUE,
   created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.pdf_productos
+  ADD COLUMN IF NOT EXISTS link_compra TEXT;
+
+ALTER TABLE public.pdf_productos
+  ALTER COLUMN archivo_key SET DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_pdf_productos_catalogo
   ON public.pdf_productos (activo, destacado DESC, orden ASC, created_at DESC);

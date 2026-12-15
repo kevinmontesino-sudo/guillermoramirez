@@ -100,6 +100,11 @@ export const MCP_TOOLS = [
           description:
             'Si es true (para PDFs grandes > 3 MB), registra el producto y devuelve una URL prefirmada PUT para subir el archivo directo al almacenamiento privado.',
         },
+        link_compra: {
+          type: ['string', 'null'],
+          description:
+            'Link externo opcional de compra (ej. flujo n8n / Mercado Pago). Si está completo, los botones Comprar redirigen a este link, la entrega es por email y no hace falta subir archivo PDF ni usar /api/checkout.',
+        },
         orden: { type: 'integer', description: 'Posición numérica en la grilla (menor aparece primero).' },
         destacado: { type: 'boolean', description: 'Si es true pasa a ser el PDF destacado principal.' },
         activo: { type: 'boolean', description: 'Si es true se publica en /pdfs (por defecto true).' },
@@ -126,6 +131,10 @@ export const MCP_TOOLS = [
           description: 'Nueva URL HTTPS de portada, o null para quitarla.',
         },
         archivo_nombre: { type: 'string', description: 'Nuevo nombre sugerido de descarga (.pdf).' },
+        link_compra: {
+          type: ['string', 'null'],
+          description: 'Nuevo link externo de compra (URL HTTP/HTTPS pública), o null para quitarlo.',
+        },
       },
       additionalProperties: false,
     },
@@ -283,6 +292,7 @@ function summarizeProductForMcp(product, siteUrl) {
     archivo_key: product.archivo_key,
     archivo_nombre: product.archivo_nombre || null,
     archivo_tamano_bytes: product.archivo_tamano_bytes != null ? Number(product.archivo_tamano_bytes) : null,
+    link_compra: product.link_compra || null,
     orden: Number(product.orden || 0),
     destacado: Boolean(product.destacado),
     activo: Boolean(product.activo),
@@ -336,12 +346,27 @@ async function executeTool(name, args = {}, { siteUrl }) {
         throw new Error('`portada_url` debe ser una URL HTTP/HTTPS pública válida.');
       }
 
-      const archivoNombre = sanitizeFilename(args.archivo_nombre, slug);
-      const archivoKey = buildPrivatePdfKey(slug, archivoNombre);
+      let linkCompra = undefined;
+      if (Object.prototype.hasOwnProperty.call(args, 'link_compra')) {
+        if (args.link_compra === null || String(args.link_compra).trim() === '') {
+          linkCompra = null;
+        } else {
+          const cleanLink = String(args.link_compra).trim();
+          if (!isSafeHttpUrl(cleanLink)) {
+            throw new Error('`link_compra` debe ser una URL HTTP/HTTPS pública válida.');
+          }
+          linkCompra = cleanLink;
+        }
+      }
+
+      let archivoNombre = args.archivo_nombre ? sanitizeFilename(args.archivo_nombre, slug) : null;
+      let archivoKey = '';
       let archivoTamanoBytes = null;
       let uploadInstructions = null;
 
       if (args.pdf_base64) {
+        archivoNombre = archivoNombre || sanitizeFilename(null, slug);
+        archivoKey = buildPrivatePdfKey(slug, archivoNombre);
         const cleanB64 = String(args.pdf_base64).replace(/^data:application\/pdf;base64,/i, '').trim();
         const buffer = Buffer.from(cleanB64, 'base64');
         const uploaded = await uploadPrivatePdf({ key: archivoKey, buffer, filename: archivoNombre });
@@ -350,6 +375,8 @@ async function executeTool(name, args = {}, { siteUrl }) {
         if (!isSafeHttpUrl(args.pdf_source_url)) {
           throw new Error('`pdf_source_url` debe ser una URL HTTP/HTTPS pública válida.');
         }
+        archivoNombre = archivoNombre || sanitizeFilename(null, slug);
+        archivoKey = buildPrivatePdfKey(slug, archivoNombre);
         const fetched = await fetch(args.pdf_source_url);
         if (!fetched.ok) {
           throw new Error(`No se pudo descargar el PDF desde pdf_source_url (HTTP ${fetched.status}).`);
@@ -359,10 +386,12 @@ async function executeTool(name, args = {}, { siteUrl }) {
         const uploaded = await uploadPrivatePdf({ key: archivoKey, buffer, filename: archivoNombre });
         archivoTamanoBytes = uploaded.bytes;
       } else if (args.solo_generar_url_subida) {
+        archivoNombre = archivoNombre || sanitizeFilename(null, slug);
+        archivoKey = buildPrivatePdfKey(slug, archivoNombre);
         uploadInstructions = await createPresignedUploadUrl({ key: archivoKey, expiresInSeconds: 900 });
-      } else {
+      } else if (!linkCompra) {
         throw new Error(
-          'Indicá `pdf_base64`, `pdf_source_url` o `solo_generar_url_subida: true` para subir el archivo privado.'
+          'Indicá `pdf_base64`, `pdf_source_url`, `solo_generar_url_subida: true` o un `link_compra` externo.'
         );
       }
 
@@ -388,6 +417,7 @@ async function executeTool(name, args = {}, { siteUrl }) {
         archivoKey,
         archivoNombre,
         archivoTamanoBytes,
+        linkCompra,
         orden: Number.isInteger(args.orden) ? args.orden : 0,
         destacado: Boolean(args.destacado),
         activo: args.activo === undefined ? !args.solo_generar_url_subida : Boolean(args.activo),
@@ -446,6 +476,17 @@ async function executeTool(name, args = {}, { siteUrl }) {
       }
       if (args.archivo_nombre !== undefined) {
         patch.archivo_nombre = sanitizeFilename(args.archivo_nombre, target.slug);
+      }
+      if (Object.prototype.hasOwnProperty.call(args, 'link_compra')) {
+        if (args.link_compra === null || String(args.link_compra).trim() === '') {
+          patch.link_compra = null;
+        } else {
+          const cleanLink = String(args.link_compra).trim();
+          if (!isSafeHttpUrl(cleanLink)) {
+            throw new Error('`link_compra` debe ser una URL HTTP/HTTPS pública válida.');
+          }
+          patch.link_compra = cleanLink;
+        }
       }
 
       if (Object.keys(patch).length === 0) {

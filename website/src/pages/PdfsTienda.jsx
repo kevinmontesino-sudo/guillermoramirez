@@ -82,6 +82,7 @@ export default function PdfsTienda() {
   const cinta = banners.cinta_superior?.activo ? banners.cinta_superior : null;
   const hero = banners.hero?.activo ? banners.hero : null;
   const footerCta = banners.footer_cta?.activo ? banners.footer_cta : null;
+  const todosConLinkExterno = productos.length > 0 && productos.every((p) => Boolean(p.link_compra));
   const puntosDestacado = useMemo(
     () => (destacado ? extraerPuntos(destacado.descripcion, 3) : []),
     [destacado]
@@ -181,7 +182,9 @@ export default function PdfsTienda() {
               )}
               <div className="pdfs-trust-row">
                 <span className="pdfs-trust-chip">Pago seguro con Mercado Pago</span>
-                <span className="pdfs-trust-chip">Descarga inmediata en PDF</span>
+                <span className="pdfs-trust-chip">
+                  {todosConLinkExterno ? 'Entrega automática por email' : 'Descarga inmediata en PDF'}
+                </span>
                 <span className="pdfs-trust-chip">Pago único en ARS</span>
               </div>
             </div>
@@ -289,13 +292,26 @@ export default function PdfsTienda() {
                       </div>
                     </div>
 
-                    <Link to={`/pdfs/${destacado.slug}`} className="pdfs-btn pdfs-btn--primary pdfs-btn--lg">
-                      Ver libro y comprar
-                    </Link>
+                    {destacado.link_compra ? (
+                      <a
+                        href={destacado.link_compra}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pdfs-btn pdfs-btn--primary pdfs-btn--lg"
+                      >
+                        Comprar ahora →
+                      </a>
+                    ) : (
+                      <Link to={`/pdfs/${destacado.slug}`} className="pdfs-btn pdfs-btn--primary pdfs-btn--lg">
+                        Ver libro y comprar
+                      </Link>
+                    )}
                   </div>
 
                   <p className="pdfs-micro-trust">
-                    Pagás con tarjeta, débito o dinero en cuenta vía Mercado Pago. Apenas se acredita, se habilita tu enlace privado de descarga.
+                    {destacado.link_compra
+                      ? 'Pagás de forma segura y recibís el PDF directo en tu email.'
+                      : 'Pagás con tarjeta, débito o dinero en cuenta vía Mercado Pago. Apenas se acredita, se habilita tu enlace privado de descarga.'}
                   </p>
                 </div>
               </article>
@@ -411,7 +427,9 @@ export default function PdfsTienda() {
               <div className="pdfs-faq-item">
                 <h3>¿Cómo recibo el PDF?</h3>
                 <p>
-                  Al terminar el pago en Mercado Pago volvés automáticamente a tu pantalla de confirmación y se habilita el botón de descarga inmediata.
+                  {todosConLinkExterno
+                    ? 'Al completar el pago te enviamos el manual en PDF directamente a tu email.'
+                    : 'Al terminar el pago en Mercado Pago volvés automáticamente a tu pantalla de confirmación y se habilita el botón de descarga inmediata.'}
                 </p>
               </div>
               <div className="pdfs-faq-item">
