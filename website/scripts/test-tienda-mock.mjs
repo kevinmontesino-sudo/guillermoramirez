@@ -27,6 +27,10 @@ const webhookHandler = (await import('../api/webhooks/mercadopago.js')).default;
 const orderStatusHandler = (await import('../api/orders/status.js')).default;
 const downloadHandler = (await import('../api/download.js')).default;
 const mcpHandler = (await import('../api/mcp.js')).default;
+const oauthMetaHandler = (await import('../api/oauth/metadata.js')).default;
+const oauthRegisterHandler = (await import('../api/oauth/register.js')).default;
+const oauthAuthorizeHandler = (await import('../api/oauth/authorize.js')).default;
+const oauthTokenHandler = (await import('../api/oauth/token.js')).default;
 
 function invokeHandler(handler, { method = 'GET', url = '/', query = {}, headers = {}, body = undefined } = {}) {
   return new Promise((resolve, reject) => {
@@ -436,6 +440,80 @@ let downloadToken;
   assert.equal(extDetail.json.producto.link_compra, 'https://mpago.la/test-n8n-link');
 
   console.log('✓ POST /api/mcp OK (token obligatorio + 9 herramientas + link_compra verificados)');
+}
+
+// 9. Flujo OAuth 2.1 + PKCE completo para conectores de claude.ai
+{
+  const metaRes = await invokeHandler(oauthMetaHandler, {
+    method: 'GET',
+    url: '/.well-known/oauth-authorization-server?type=authorization-server',
+    query: { type: 'authorization-server' },
+  });
+  assert.equal(metaRes.status, 200);
+  assert.ok(metaRes.json.authorization_endpoint.endsWith('/api/oauth/authorize'));
+  assert.ok(metaRes.json.token_endpoint.endsWith('/api/oauth/token'));
+
+  const regRes = await invokeHandler(oauthRegisterHandler, {
+    method: 'POST',
+    url: '/api/oauth/register',
+    body: {
+      client_name: 'Claude Web Test',
+      redirect_uris: ['https://claude.ai/api/mcp/auth_callback'],
+    },
+  });
+  assert.equal(regRes.status, 201);
+  const clientId = regRes.json.client_id;
+  assert.ok(clientId);
+
+  const codeVerifier = 'a'.repeat(48);
+  const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+
+  const authPost = await invokeHandler(oauthAuthorizeHandler, {
+    method: 'POST',
+    url: '/api/oauth/authorize',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: 'https://claude.ai/api/mcp/auth_callback',
+      state: 'xyz123',
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
+      email: 'cesar@ejemplo.com',
+      password: 'demo-password',
+    }).toString(),
+  });
+  assert.equal(authPost.status, 302);
+  const loc = new URL(authPost.headers.location);
+  const code = loc.searchParams.get('code');
+  assert.equal(loc.searchParams.get('state'), 'xyz123');
+  assert.ok(code);
+
+  const tokRes = await invokeHandler(oauthTokenHandler, {
+    method: 'POST',
+    url: '/api/oauth/token',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: 'https://claude.ai/api/mcp/auth_callback',
+      client_id: clientId,
+      code_verifier: codeVerifier,
+    }).toString(),
+  });
+  assert.equal(tokRes.status, 200);
+  assert.ok(tokRes.json.access_token);
+  assert.ok(tokRes.json.refresh_token);
+
+  const mcpWithOauth = await invokeHandler(mcpHandler, {
+    method: 'POST',
+    url: '/api/mcp',
+    headers: { Authorization: `Bearer ${tokRes.json.access_token}` },
+    body: { jsonrpc: '2.0', id: 11, method: 'tools/list' },
+  });
+  assert.equal(mcpWithOauth.status, 200);
+  assert.equal(mcpWithOauth.json.result.tools.length, 9);
+
+  console.log('✓ OAuth 2.1 + PKCE para claude.ai OK');
 }
 
 console.log('\nTodas las pruebas mock pasaron correctamente.');

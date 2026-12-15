@@ -64,6 +64,13 @@ export function getMcpToken() {
   return process.env.MCP_API_TOKEN || '';
 }
 
+export function getN8nSaleWebhookConfig() {
+  return {
+    url: (process.env.N8N_SALE_WEBHOOK_URL || '').trim(),
+    secret: (process.env.N8N_WEBHOOK_SECRET || '').trim(),
+  };
+}
+
 export function getMetaCapiConfig() {
   const rawVersion = (process.env.META_GRAPH_API_VERSION || 'v21.0').trim();
   const apiVersion = /^v\d+\.\d+$/.test(rawVersion) ? rawVersion : 'v21.0';

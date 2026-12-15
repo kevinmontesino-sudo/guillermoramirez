@@ -5,8 +5,8 @@ import {
   updateOrderStatusFromWebhook,
 } from '../_lib/db.js';
 import { verifyMercadoPagoSignature } from '../_lib/crypto.js';
-import { getDownloadConfig, getMercadoPagoConfig, isMockMode } from '../_lib/env.js';
-import { getQueryParam, isValidUuid, parseJsonBody, sendNoStoreJson } from '../_lib/http.js';
+import { getDownloadConfig, getMercadoPagoConfig, getN8nSaleWebhookConfig, isMockMode } from '../_lib/env.js';
+import { getQueryParam, isSafeHttpUrl, isValidUuid, parseJsonBody, sendNoStoreJson } from '../_lib/http.js';
 import { fetchMercadoPagoPayment } from '../_lib/mercadopago.js';
 
 function mapMercadoPagoStatus(mpStatus) {
@@ -179,6 +179,38 @@ export default async function handler(req, res) {
         procesadoOk: true,
         detalle: `Orden ${order.id} aprobada y link de descarga habilitado`,
       });
+
+      // Notificación opcional a n8n (no bloquea ni falla la entrega si n8n no responde)
+      const n8n = getN8nSaleWebhookConfig();
+      if (!isMockMode() && n8n.url && isSafeHttpUrl(n8n.url)) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (n8n.secret) headers['X-Webhook-Secret'] = n8n.secret;
+          await fetch(n8n.url, {
+            method: 'POST',
+            headers,
+            signal: AbortSignal.timeout(3500),
+            body: JSON.stringify({
+              event: 'pdf_sale_approved',
+              order_id: order.id,
+              mp_payment_id: mpPaymentId,
+              producto_titulo: order.producto_titulo,
+              producto_slug: order.producto_slug,
+              monto_ars: Number(order.monto_ars),
+              moneda: 'ARS',
+              comprador_nombre: order.comprador_nombre || null,
+              comprador_email: buyerEmail || order.comprador_email || null,
+              utm_source: order.utm_source || null,
+              utm_medium: order.utm_medium || null,
+              utm_campaign: order.utm_campaign || null,
+              utm_content: order.utm_content || null,
+              pagado_en: new Date().toISOString(),
+            }),
+          });
+        } catch {
+          /* n8n timeout o error no debe frenar la confirmación de Mercado Pago */
+        }
+      }
 
       return sendNoStoreJson(res, 200, { received: true, order_id: order.id, estado: 'approved' });
     }

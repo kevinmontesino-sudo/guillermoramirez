@@ -1,6 +1,7 @@
 import { timingSafeEqualStr } from './_lib/crypto.js';
 import { getMcpToken, getSiteUrl } from './_lib/env.js';
 import { parseJsonBody, sendNoStoreJson } from './_lib/http.js';
+import { verifyOauthPayload } from './_lib/mcpOauth.js';
 import { handleMcpRpcMessage } from './_lib/mcpServer.js';
 
 function extractAuthToken(req) {
@@ -17,31 +18,20 @@ function extractAuthToken(req) {
 
 /**
  * POST /api/mcp
- * Servidor MCP (Streamable HTTP, JSON-RPC 2.0) protegido por token Bearer (`MCP_API_TOKEN`).
- * Compatible con Claude Code (`claude mcp add --transport http`), Claude Desktop y `mcp-remote`.
+ * Servidor MCP (Streamable HTTP, JSON-RPC 2.0) protegido por OAuth 2.1 + PKCE
+ * (para claude.ai) o token Bearer (`MCP_API_TOKEN` para CLI/automatizaciones).
  */
 export default async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Access-Control-Allow-Origin', '*');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
-    res.setHeader('Allow', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-MCP-Token, Mcp-Session-Id, MCP-Protocol-Version');
     return res.end();
-  }
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, OPTIONS');
-    return sendNoStoreJson(res, 405, {
-      jsonrpc: '2.0',
-      id: null,
-      error: {
-        code: -32000,
-        message: 'Método no permitido. Este servidor MCP stateless opera vía POST /api/mcp.',
-      },
-    });
   }
 
   // Fail-closed: si no hay MCP_API_TOKEN configurado, nadie entra
@@ -57,13 +47,32 @@ export default async function handler(req, res) {
     });
   }
 
+  const siteUrl = getSiteUrl(req);
   const providedToken = extractAuthToken(req);
-  if (!providedToken || !timingSafeEqualStr(providedToken, expectedToken)) {
-    res.setHeader('WWW-Authenticate', 'Bearer realm="mcp"');
+  const isStaticToken = Boolean(providedToken && timingSafeEqualStr(providedToken, expectedToken));
+  const oauthPayload = !isStaticToken && providedToken ? verifyOauthPayload(providedToken, 'mcp_access') : null;
+
+  if (!isStaticToken && !oauthPayload) {
+    res.setHeader(
+      'WWW-Authenticate',
+      `Bearer realm="mcp", resource_metadata="${siteUrl}/.well-known/oauth-protected-resource"`
+    );
     return sendNoStoreJson(res, 401, {
       jsonrpc: '2.0',
       id: null,
-      error: { code: -32001, message: 'No autorizado. Token MCP ausente o inválido.' },
+      error: { code: -32001, message: 'No autorizado. Iniciá sesión por OAuth o enviá un token Bearer válido.' },
+    });
+  }
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    return sendNoStoreJson(res, 405, {
+      jsonrpc: '2.0',
+      id: null,
+      error: {
+        code: -32000,
+        message: 'Método no permitido. Este servidor MCP stateless opera vía POST /api/mcp.',
+      },
     });
   }
 
@@ -78,7 +87,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const context = { siteUrl: getSiteUrl(req) };
+  const context = { siteUrl };
 
   if (Array.isArray(body)) {
     if (body.length === 0) {
